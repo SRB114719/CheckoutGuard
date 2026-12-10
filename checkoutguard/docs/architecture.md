@@ -56,14 +56,13 @@ Empty folders hold a `.gitkeep` placeholder that is removed when real files arri
 
 | # | Milestone | Status |
 |---|---|---|
-| M1 | Git, skeleton, tooling, CI | Done |
-| M2 | Domain core: catalog, cart, pricing | Planned |
-| M3 | Coupons, inventory, checkout, payments, orders | Planned |
-| M4 | HTTP API and server-rendered UI | Planned |
-| M5 | Fault system and seeding | Planned |
-| M6 | API, SQL and UI test suites | Planned |
-| M7 | Engine: ingest, store, scoring, decision | Planned |
-| M8 | Flaky detection, comparison, bug lifecycle | Planned |
-| M9 | Dashboard | Planned |
-| M10 | Fault matrix and CI workflows | Planned |
-| M11 | README, docs, screenshots, interview guide | Planned |
+| M1 | Project foundation and Git setup | Done |
+| M2 | Database design and e-commerce backend | Planned |
+| M3 | E-commerce storefront | Planned |
+| M4 | Unit, API, integration and database testing | Planned |
+| M5 | Playwright end-to-end testing | Planned |
+| M6 | Fault injection | Planned |
+| M7 | Release-readiness and risk engine | Planned |
+| M8 | QA dashboard | Planned |
+| M9 | CI and automated fault-matrix workflows | Planned |
+| M10 | Documentation, final review and deployment | Planned |
