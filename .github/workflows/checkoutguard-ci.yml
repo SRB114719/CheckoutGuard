@@ -1,0 +1,42 @@
+name: CheckoutGuard CI
+
+on:
+  push:
+    paths:
+      - "checkoutguard/**"
+      - ".github/workflows/checkoutguard-ci.yml"
+  pull_request:
+    paths:
+      - "checkoutguard/**"
+      - ".github/workflows/checkoutguard-ci.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: checkoutguard
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: checkoutguard/pyproject.toml
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Format check
+        run: ruff format --check .
+
+      - name: Tests
+        run: pytest

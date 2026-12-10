@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "checkoutguard"
+version = "0.1.0"
+description = "E-commerce checkout app and QA release-readiness platform"
+requires-python = ">=3.11"
+# Runtime and test dependencies are added in the milestone that first needs them.
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.5",
+]
+
+[tool.setuptools]
+# Packages are declared as they are created (M2 onwards).
+packages = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import order, B: bugbear, UP: modern syntax
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "tests_readiness"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "severity(level): blocker | critical | major | minor, used by the readiness engine",
+    "area(name): feature area such as pricing, coupons, inventory, payment, orders",
+    "flow(name): business flow such as checkout, refund",
+]
