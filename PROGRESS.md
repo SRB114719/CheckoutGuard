@@ -1,6 +1,6 @@
 # Portfolio Progress Tracker
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-15_
 
 ## Project: CheckoutGuard (Quality Analyst track)
 
@@ -16,7 +16,7 @@ Seeded faults measure whether the tests actually catch bugs.
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
-| M2 | Database design and e-commerce backend | **Next** |
+| M2 | Database design and e-commerce backend | **In progress** (M2.1 complete, not yet committed) |
 | M3 | E-commerce storefront | Planned |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
@@ -35,13 +35,18 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M1: GitHub Actions workflow at repo root, scoped to `checkoutguard/`
 - [x] M1: Initial README, architecture doc, `.gitignore` (excludes `.private/`) and `.gitattributes` (LF endings)
 - [x] M1: Foundation tests and first commit `41ca6b6`
+- [x] M2 design approved (v3): schema, checkout/refund flows, idempotency, inventory ledger, auth and admin RBAC
+- [x] M2.1: Dependencies installed in `.venv` (fastapi, uvicorn, sqlalchemy 2.0.x, pydantic-settings, httpx for tests)
+- [x] M2.1: `app/core`: settings (INR, illustrative 18% demo tax rate), synchronous SQLAlchemy engine/session (SQLite foreign keys enabled), `UTCDateTime` column type, Decimal/minor-unit money helpers, injectable clocks, stable JSON error model
+- [x] M2.1: Application factory `create_app()` and `GET /api/v1/health` (HTTP 503 with code `DATABASE_UNAVAILABLE` when the database is unreachable)
+- [x] M2.1: Removed obsolete `app/repositories/` and `app/api/` placeholders
+- [x] M2.1: 71 new unit and API tests
 
 ### Ongoing
-- None.
+- M2.1 is implemented and verified; awaiting review and commit approval.
 
 ### Pending
-- [ ] M2: Design proposal for the database and e-commerce backend, awaiting approval
-- [ ] M2: Implementation, unit tests and code walkthrough
+- [ ] M2.2 to M2.11 as per the approved M2 design (M2.2 not started)
 - [ ] Add a GitHub remote and run CI for the first time (needs your decision)
 - [ ] Add the `.private/` answer key during M6 (local only)
 - [ ] M3 to M10 as per the roadmap
@@ -56,11 +61,19 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-10 | M1 formatting | `ruff format --check .` | Passed, 3 files (exit 0) |
 | 2026-12-10 | M1 tests | `pytest` | 3 passed (exit 0) |
 | 2026-12-10 | M1 commit hygiene | `git diff --cached --check` | Clean (exit 0) |
+| 2026-12-15 | M2.1 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-15 | M2.1 formatting | `ruff format --check .` | Passed, 22 files (exit 0) |
+| 2026-12-15 | M2.1 tests | `pytest` | 74 passed, 1 warning (exit 0) |
+| 2026-12-15 | M2.1 whitespace | `git diff --check` | Clean (exit 0); untracked new files scanned separately, no issues |
+| 2026-12-15 | M2.1 dependency pin | `sqlalchemy.__version__` | 2.0.59 (constraint `>=2.0,<2.1`) |
 
 **Not yet verified**
 - The GitHub Actions workflow has not run (no remote). Locally it was only checked for valid YAML syntax.
 - Local Python is 3.13 and CI is configured for 3.12.
-- No application code exists yet, so there is no coverage, detection-rate or flakiness data.
+- Application code is limited to the M2.1 foundation. There is no coverage measurement, detection-rate or flakiness data.
+- PostgreSQL is not yet tested; all M2.1 tests run on SQLite only.
+- pytest reports one warning: Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
+- M2.1 changes are not committed, so CI has not seen them.
 
 ## Important Technical Decisions
 
@@ -77,6 +90,12 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | CI history carried between runs as workflow artifacts | Simplest option to start; revisit if artifacts expire too soon |
 | All credentials and payment data are fictional; core checkout takes priority over authentication | Safety and scope control |
 | `.gitattributes` forces LF line endings | Avoids CRLF differences between Windows and CI |
+| Money stored as integer minor units (paise), Decimal for calculations, ROUND_HALF_UP, floats rejected | Same behaviour on SQLite and PostgreSQL; avoids float rounding errors |
+| Currency INR with an illustrative, configurable 18% demo tax rate | A demo setting, not a claim about real GST rules |
+| SQLAlchemy pinned to `>=2.0,<2.1` | 2.1 resolved by default; staying on the reviewed 2.0 line |
+| Synchronous endpoints and SQLAlchemy sessions | Simpler, suits SQLite |
+| No repositories layer; services use the session directly | Less indirection for a single developer |
+| `orders` is the single source of idempotency; refunds restore stock only after a confirmed gateway refund | Prevents duplicate orders, charges and refunds (M2 design v3) |
 
 ## How to update this file
-After each milestone: tick the tasks, move the **Next** marker, add verification rows with real command results and the commit hash, and record any new decisions.
+After each milestone: tick the tasks, update the milestone status in the roadmap (Planned, **In progress**, Done), add verification rows with real command results and the commit hash, and record any new decisions.
