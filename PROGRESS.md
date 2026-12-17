@@ -1,6 +1,6 @@
 # Portfolio Progress Tracker
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-17_
 
 ## Project: CheckoutGuard (Quality Analyst track)
 
@@ -16,7 +16,7 @@ Seeded faults measure whether the tests actually catch bugs.
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
-| M2 | Database design and e-commerce backend | **In progress** (M2.1 complete, not yet committed) |
+| M2 | Database design and e-commerce backend | **In progress** (M2.1 Done, commit `6b2e8a5`) |
 | M3 | E-commerce storefront | Planned |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
@@ -40,10 +40,11 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.1: `app/core`: settings (INR, illustrative 18% demo tax rate), synchronous SQLAlchemy engine/session (SQLite foreign keys enabled), `UTCDateTime` column type, Decimal/minor-unit money helpers, injectable clocks, stable JSON error model
 - [x] M2.1: Application factory `create_app()` and `GET /api/v1/health` (HTTP 503 with code `DATABASE_UNAVAILABLE` when the database is unreachable)
 - [x] M2.1: Removed obsolete `app/repositories/` and `app/api/` placeholders
-- [x] M2.1: 71 new unit and API tests
+- [x] M2.1: 71 new unit and API tests (74 total)
+- [x] M2.1: Committed at `6b2e8a5`
 
 ### Ongoing
-- M2.1 is implemented and verified; awaiting review and commit approval.
+- None (M2.1 committed at `6b2e8a5`; M2.2 not started).
 
 ### Pending
 - [ ] M2.2 to M2.11 as per the approved M2 design (M2.2 not started)
@@ -73,7 +74,6 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 - Application code is limited to the M2.1 foundation. There is no coverage measurement, detection-rate or flakiness data.
 - PostgreSQL is not yet tested; all M2.1 tests run on SQLite only.
 - pytest reports one warning: Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
-- M2.1 changes are not committed, so CI has not seen them.
 
 ## Important Technical Decisions
 
