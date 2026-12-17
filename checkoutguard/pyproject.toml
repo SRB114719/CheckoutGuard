@@ -9,6 +9,7 @@ description = "E-commerce checkout app and QA release-readiness platform"
 requires-python = ">=3.11"
 # Dependencies are added in the milestone that first needs them.
 dependencies = [
+    "alembic>=1.13",
     "fastapi>=0.110",
     "uvicorn>=0.29",
     # Pinned below 2.1: an unpinned install resolved 2.1.x, and we chose to stay on the reviewed 2.0 line.
