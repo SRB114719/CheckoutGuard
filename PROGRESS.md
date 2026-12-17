@@ -16,7 +16,7 @@ Seeded faults measure whether the tests actually catch bugs.
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
-| M2 | Database design and e-commerce backend | **In progress** (M2.1 `6b2e8a5`, M2.2 `f3684bc`, M2.3 `f91e8ac` Done) |
+| M2 | Database design and e-commerce backend | **In progress** (M2.1 `6b2e8a5`, M2.2 `f3684bc`, M2.3 `f91e8ac`, M2.4 `a59d2aa` Done) |
 | M3 | E-commerce storefront | Planned |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
@@ -44,12 +44,13 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.1: Committed at `6b2e8a5`
 - [x] M2.2: 18 SQLAlchemy 2.x ORM models, constraints, partial unique indexes, Alembic `0001_initial_schema.py`, and 7 SQL/migration tests (81 total) — committed at `f3684bc`
 - [x] M2.3: Argon2id auth, opaque hashed sessions, HttpOnly/SameSite=Lax cookies, 30m idle / 7d absolute timeouts, 5-attempt/15m lockout, CSRF protection, Alembic `0002_auth_session_lockout_csrf.py`, and 9 unit/API tests (90 total) — committed at `f91e8ac`
+- [x] M2.4: Public catalogue/categories API, `POST /api/v1/admin/products` (RBAC + CSRF), idempotent demo seed with restock ledger, and 4 API/SQL tests (94 total) — committed at `a59d2aa`
 
 ### Ongoing
-- M2.4: Product catalogue, categories, minimal admin endpoints, and demo seed data
+- M2.5: Inventory service, append-only stock ledger, and admin adjustment endpoint
 
 ### Pending
-- [ ] M2.4 to M2.11 as per the approved M2 design
+- [ ] M2.5 to M2.11 as per the approved M2 design
 - [ ] Add a GitHub remote and run CI for the first time (needs your decision)
 - [ ] Add the `.private/` answer key during M6 (local only)
 - [ ] M3 to M10 as per the roadmap
