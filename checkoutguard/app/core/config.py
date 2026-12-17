@@ -24,3 +24,12 @@ class Settings(BaseSettings):
     # Illustrative demo tax rate in basis points (1800 = 18.00%). It is a configurable
     # placeholder and makes no claim about real-world tax rules such as GST.
     demo_tax_rate_bp: int = Field(default=1800, ge=0, le=10_000)
+
+    # Authentication, session, lockout, and CSRF settings
+    session_cookie_name: str = "cg_session"
+    csrf_cookie_name: str = "cg_csrf"
+    csrf_header_name: str = "X-CSRF-Token"
+    session_idle_minutes: int = Field(default=30, ge=1)
+    session_absolute_days: int = Field(default=7, ge=1)
+    max_failed_login_attempts: int = Field(default=5, ge=1)
+    lockout_minutes: int = Field(default=15, ge=1)

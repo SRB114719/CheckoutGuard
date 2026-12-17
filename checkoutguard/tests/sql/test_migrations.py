@@ -44,9 +44,16 @@ def test_alembic_upgrade_downgrade_round_trip(tmp_path: Path) -> None:
     command.upgrade(cfg, "head")
     engine = create_db_engine(db_url)
     try:
-        tables = set(inspect(engine).get_table_names())
+        inspector = inspect(engine)
+        tables = set(inspector.get_table_names())
         assert EXPECTED_TABLES.issubset(tables)
         assert "alembic_version" in tables
+
+        user_cols = {col["name"] for col in inspector.get_columns("users")}
+        assert {"failed_login_attempts", "locked_until"}.issubset(user_cols)
+
+        session_cols = {col["name"] for col in inspector.get_columns("sessions")}
+        assert {"csrf_token", "last_seen_at"}.issubset(session_cols)
     finally:
         engine.dispose()
 
