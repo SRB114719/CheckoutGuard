@@ -16,7 +16,7 @@ Seeded faults measure whether the tests actually catch bugs.
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
-| M2 | Database design and e-commerce backend | **In progress** (M2.1 `6b2e8a5`, M2.2 `f3684bc`, M2.3 `f91e8ac`, M2.4 `a59d2aa`, M2.5 `0e64c15` Done) |
+| M2 | Database design and e-commerce backend | **In progress** (M2.1 `6b2e8a5`, M2.2 `f3684bc`, M2.3 `f91e8ac`, M2.4 `a59d2aa`, M2.5 `0e64c15`, M2.6 `1c50977` Done) |
 | M3 | E-commerce storefront | Planned |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
@@ -46,12 +46,13 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.3: Argon2id auth, opaque hashed sessions, HttpOnly/SameSite=Lax cookies, 30m idle / 7d absolute timeouts, 5-attempt/15m lockout, CSRF protection, Alembic `0002_auth_session_lockout_csrf.py`, and 9 unit/API tests (90 total) — committed at `f91e8ac`
 - [x] M2.4: Public catalogue/categories API, `POST /api/v1/admin/products` (RBAC + CSRF), idempotent demo seed with restock ledger, and 4 API/SQL tests (94 total) — committed at `a59d2aa`
 - [x] M2.5: Inventory service with atomic conditional SQL updates, append-only stock ledger, `POST /api/v1/admin/inventory/{id}/adjust` (RBAC + CSRF), and 3 SQL/API tests (97 total) — committed at `0e64c15`
+- [x] M2.6: Shopping cart API (authenticated users only, live pricing, `1..99` bounds, CSRF), coupon validation/redemption service (`percent_bp`, `fixed_minor`, `Clock`, atomic `used_count`, conditional `consume`/`release`), and 4 API/SQL tests (101 total) — committed at `1c50977`
 
 ### Ongoing
-- M2.6: Shopping cart and coupon validation/redemption services
+- M2.7: Pricing/totals service and mock payment gateway
 
 ### Pending
-- [ ] M2.6 to M2.11 as per the approved M2 design
+- [ ] M2.7 to M2.11 as per the approved M2 design
 - [ ] Add a GitHub remote and run CI for the first time (needs your decision)
 - [ ] Add the `.private/` answer key during M6 (local only)
 - [ ] M3 to M10 as per the roadmap

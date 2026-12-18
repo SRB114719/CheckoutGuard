@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     # placeholder and makes no claim about real-world tax rules such as GST.
     demo_tax_rate_bp: int = Field(default=1800, ge=0, le=10_000)
 
+    # Illustrative demo shipping defaults in minor units (INR paise).
+    demo_shipping_minor: int = Field(default=9_900, ge=0)
+    free_shipping_threshold_minor: int = Field(default=100_000, ge=0)
+
     # Authentication, session, lockout, and CSRF settings
     session_cookie_name: str = "cg_session"
     csrf_cookie_name: str = "cg_csrf"
