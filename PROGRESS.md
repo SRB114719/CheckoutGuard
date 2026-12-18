@@ -16,7 +16,7 @@ Seeded faults measure whether the tests actually catch bugs.
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
-| M2 | Database design and e-commerce backend | **In progress** (M2.1 `6b2e8a5` .. M2.9 `a8da383` Done) |
+| M2 | Database design and e-commerce backend | Done (M2.1 `6b2e8a5` .. M2.10 `17a220a`; M2.11 verified, awaiting commit) |
 | M3 | E-commerce storefront | Planned |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
@@ -50,13 +50,14 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.7: Integer minor-unit pricing service (`Decimal`/`ROUND_HALF_UP`, shipping threshold) and SQL-backed `MockPaymentGateway` (idempotent `gateway_ref`, conflict checks, `voided` tombstone, cumulative refund cap), and 5 unit/SQL tests (106 total) — committed at `c5fa11a`
 - [x] M2.8: Orders API (`GET /api/v1/orders`, `GET /api/v1/orders/{id}`), shipping address migration `0003_order_shipping_address.py`, and two-transaction idempotent checkout (`POST /api/v1/checkout`, `Idempotency-Key`, zero-total fast path, timeout retry safety), and 6 API/SQL tests (112 total) — committed at `ff59194`
 - [x] M2.9: Two-transaction order cancellation (`POST /api/v1/orders/{id}/cancel`, `voided` charge tombstone), full-order admin refunds (`POST /api/v1/admin/orders/{id}/refund`, `attempt_number` `1..3`, `restore_return`), and pending/unknown payment & refund reconciliation (`POST /api/v1/admin/orders/{id}/reconcile`), and 5 API/SQL tests (117 total) — committed at `a8da383`
+- [x] M2.10: Admin management API (categories, product PATCH with `model_fields_set`, coupons CRUD with UTC validation, order filtering, stock ledger endpoint), seeded demo coupons (`DEMO10`, `FLAT500`), and 2 new API tests + seed test update (119 total) — committed at `17a220a`
+- [x] M2.11: Backend hardening (`POST /api/v1/admin/maintenance/purge-expired` with UTC-aware cutoffs and unsettled-idempotency guardrail, HTTP error code mapping, `alembic.ini` `path_separator = os`, obsolete `.gitkeep` cleanup), full-lifecycle `/api/v1` E2E + invariant suite (121 total tests), and M2 closeout docs (`README.md`, `docs/architecture.md`, `PROGRESS.md`)
+- [x] Connected GitHub remote `origin` (`https://github.com/SRB114719/CheckoutGuard.git`) and pushed M2 commits to `main`
 
 ### Ongoing
-- M2.10: Admin management API and demo coupon seed
+- None — M2 backend complete and verified; awaiting commit approval before planning M3 (E-commerce storefront).
 
 ### Pending
-- [ ] M2.10 to M2.11 as per the approved M2 design
-- [ ] Add a GitHub remote and run CI for the first time (needs your decision)
 - [ ] Add the `.private/` answer key during M6 (local only)
 - [ ] M3 to M10 as per the roadmap
 
@@ -75,13 +76,15 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-15 | M2.1 tests | `pytest` | 74 passed, 1 warning (exit 0) |
 | 2026-12-15 | M2.1 whitespace | `git diff --check` | Clean (exit 0); untracked new files scanned separately, no issues |
 | 2026-12-15 | M2.1 dependency pin | `sqlalchemy.__version__` | 2.0.59 (constraint `>=2.0,<2.1`) |
+| 2026-12-18 | M2.11 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-18 | M2.11 formatting | `ruff format --check .` | Passed, 83 files (exit 0) |
+| 2026-12-18 | M2.11 tests | `pytest` | 121 passed, 1 warning (exit 0) |
 
 **Not yet verified**
-- The GitHub Actions workflow has not run (no remote). Locally it was only checked for valid YAML syntax.
-- Local Python is 3.13 and CI is configured for 3.12.
-- Application code is limited to the M2.1 foundation. There is no coverage measurement, detection-rate or flakiness data.
-- PostgreSQL is not yet tested; all M2.1 tests run on SQLite only.
-- pytest reports one warning: Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
+- Local Python is 3.13 and CI is configured for 3.12 (check GitHub Actions run status on `origin/main`).
+- Storefront UI (M3), Playwright E2E tests (M5), seeded faults (M6), and Release Readiness Engine (M7–M9) are not yet implemented; there is no coverage measurement, detection-rate, or flakiness data yet.
+- PostgreSQL is not yet tested; all M2 tests run on SQLite with PostgreSQL-compatible types, constraints, and partial unique indexes.
+- pytest reports 1 warning (down from 41 after adding `path_separator = os` in `alembic.ini`): Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
 
 ## Important Technical Decisions
 

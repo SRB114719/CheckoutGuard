@@ -39,6 +39,7 @@ from app.schemas.inventory import (
     InventoryLedgerResponse,
     InventoryResponse,
 )
+from app.schemas.maintenance import PurgeExpiredResponse
 from app.schemas.order import (
     OrderListResponse,
     OrderResponse,
@@ -58,6 +59,7 @@ from app.services.coupon_service import (
     update_coupon_admin,
 )
 from app.services.inventory_service import adjust_stock_admin, get_inventory_ledger_admin
+from app.services.maintenance_service import purge_expired_records
 from app.services.order_service import get_order_admin, list_orders_admin
 from app.services.refund_service import reconcile_order, refund_order
 
@@ -240,3 +242,14 @@ def admin_reconcile_order(
         gateway,
         order_id=order_id,
     )
+
+
+@router.post("/maintenance/purge-expired", response_model=PurgeExpiredResponse)
+def admin_purge_expired(
+    db: Annotated[Session, Depends(get_session)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    clock: Annotated[Clock, Depends(get_clock)],
+    _admin: Annotated[User, Depends(require_admin)],
+    _csrf: Annotated[tuple[AuthSession, User], Depends(require_csrf)],
+) -> PurgeExpiredResponse:
+    return purge_expired_records(db, settings, clock)

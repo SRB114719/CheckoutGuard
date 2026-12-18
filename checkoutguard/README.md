@@ -2,20 +2,21 @@
 
 An e-commerce checkout application **and** the QA framework that decides whether it is ready to release.
 
-> **Status: M1 (foundation) only.** There is no application or test suite yet.
-> No results, coverage or detection-rate figures are claimed until they are measured by real runs.
+> **Status: M1–M2 complete (18-table schema, Alembic migrations `0001`–`0003`, synchronous FastAPI `/api/v1` backend).**
+> Storefront UI (M3), fault injection (M6), and Release Readiness Engine (M7–M9) are planned next.
+> No coverage, flakiness, or fault-detection figures are claimed until measured by real runs.
 
-## What it will be
+## What it includes / will include
 
-1. **Shop**: a FastAPI checkout app (catalog, cart, pricing, coupons, inventory, payments, orders) with intentionally seeded faults.
-2. **Test suites**: pytest API tests, SQL validation tests and Playwright UI tests, tagged by severity and area.
-3. **Release Readiness Engine**: ingests results, scores risk with an explainable YAML policy, detects flaky tests, compares runs over time and produces an evidence-backed GO / GO WITH RISKS / NO-GO decision.
+1. **Shop**: a synchronous FastAPI + SQLAlchemy 2.0 checkout application (auth/sessions/CSRF, catalogue, cart, integer minor-unit INR pricing, coupons, append-only inventory ledger, SQL-backed mock payment gateway, two-transaction idempotent checkout, cancellation, refunds, and reconciliation), with storefront UI and seeded faults in upcoming milestones.
+2. **Test suites**: pytest unit, API, and SQL validation tests (with Playwright UI tests added in M5), tagged by severity and area.
+3. **Release Readiness Engine**: ingests results, scores risk with an explainable YAML policy, detects flaky tests, compares runs over time, and produces an evidence-backed GO / GO WITH RISKS / NO-GO decision.
 4. **Dashboard**: a static HTML report.
 5. **Fault matrix**: runs the suite once per seeded fault to measure test effectiveness. All payment data and credentials are fictional.
 
-See [docs/architecture.md](docs/architecture.md) for the design and the milestone plan.
+See [docs/architecture.md](docs/architecture.md) for the design and milestone plan.
 
-## Setup (current M1 checks)
+## Local setup & verification
 
 Requires Python 3.11+.
 
@@ -25,6 +26,12 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 
+# Apply migrations, seed demo fixtures, and start the API server
+alembic upgrade head
+python -m app.seed
+uvicorn app.main:create_app --factory --reload
+
+# Lint, format check, and run the test suite
 ruff check .
 ruff format --check .
 pytest

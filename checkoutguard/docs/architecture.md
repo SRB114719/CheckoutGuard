@@ -1,6 +1,6 @@
 # CheckoutGuard Architecture
 
-Status: planned design. Only the foundation (M1) is implemented.
+Status: M1 (foundation) and M2 (database design and e-commerce backend) are implemented; M3–M10 remain planned.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
 
 ```
 checkoutguard/
-  app/         shop: api, services, repositories, models, payments, templates, static, seed
+  app/         shop: api, core, models, payments, schemas, seed, services, static, templates
   tests/       unit, api, sql, ui, factories
   readiness/   engine: ingest, store, scoring, flaky, decision, compare, bugs, config/policy.yaml
   reporting/   static dashboard generator and templates
@@ -57,7 +57,7 @@ Empty folders hold a `.gitkeep` placeholder that is removed when real files arri
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done |
-| M2 | Database design and e-commerce backend | Planned |
+| M2 | Database design and e-commerce backend | Done |
 | M3 | E-commerce storefront | Planned |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
