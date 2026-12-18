@@ -16,7 +16,7 @@ Seeded faults measure whether the tests actually catch bugs.
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
-| M2 | Database design and e-commerce backend | **In progress** (M2.1 `6b2e8a5`, M2.2 `f3684bc`, M2.3 `f91e8ac`, M2.4 `a59d2aa`, M2.5 `0e64c15`, M2.6 `1c50977`, M2.7 `c5fa11a` Done) |
+| M2 | Database design and e-commerce backend | **In progress** (M2.1 `6b2e8a5`, M2.2 `f3684bc`, M2.3 `f91e8ac`, M2.4 `a59d2aa`, M2.5 `0e64c15`, M2.6 `1c50977`, M2.7 `c5fa11a`, M2.8 `ff59194` Done) |
 | M3 | E-commerce storefront | Planned |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
@@ -48,12 +48,13 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.5: Inventory service with atomic conditional SQL updates, append-only stock ledger, `POST /api/v1/admin/inventory/{id}/adjust` (RBAC + CSRF), and 3 SQL/API tests (97 total) — committed at `0e64c15`
 - [x] M2.6: Shopping cart API (authenticated users only, live pricing, `1..99` bounds, CSRF), coupon validation/redemption service (`percent_bp`, `fixed_minor`, `Clock`, atomic `used_count`, conditional `consume`/`release`), and 4 API/SQL tests (101 total) — committed at `1c50977`
 - [x] M2.7: Integer minor-unit pricing service (`Decimal`/`ROUND_HALF_UP`, shipping threshold) and SQL-backed `MockPaymentGateway` (idempotent `gateway_ref`, conflict checks, `voided` tombstone, cumulative refund cap), and 5 unit/SQL tests (106 total) — committed at `c5fa11a`
+- [x] M2.8: Orders API (`GET /api/v1/orders`, `GET /api/v1/orders/{id}`), shipping address migration `0003_order_shipping_address.py`, and two-transaction idempotent checkout (`POST /api/v1/checkout`, `Idempotency-Key`, zero-total fast path, timeout retry safety), and 6 API/SQL tests (112 total) — committed at `ff59194`
 
 ### Ongoing
-- M2.8: Orders and two-transaction checkout service + API
+- M2.9: Order cancellation, refunds, and pending/unknown payment recovery
 
 ### Pending
-- [ ] M2.8 to M2.11 as per the approved M2 design
+- [ ] M2.9 to M2.11 as per the approved M2 design
 - [ ] Add a GitHub remote and run CI for the first time (needs your decision)
 - [ ] Add the `.private/` answer key during M6 (local only)
 - [ ] M3 to M10 as per the roadmap

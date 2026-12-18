@@ -96,6 +96,40 @@ class OrderStatusHistoryResponse(BaseModel):
     created_at: datetime
 
 
+class RefundSummaryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    payment_id: int
+    attempt_number: int
+    status: str
+    amount_minor: int
+    currency: str
+    gateway_refund_id: int | None
+    reason: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class CancelOrderRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=255)
+    payment_token: str = Field(default="tok_refund_ok", min_length=1, max_length=64)
+
+
+class RefundOrderRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=255)
+    payment_token: str = Field(default="tok_refund_ok", min_length=1, max_length=64)
+
+    @field_validator("payment_token")
+    @classmethod
+    def _strip_refund_token(cls, value: str) -> str:
+        trimmed = value.strip()
+        if not trimmed:
+            raise ValueError("payment_token must not be blank")
+        return trimmed
+
+
 class OrderResponse(BaseModel):
     id: int
     order_number: str
@@ -110,6 +144,7 @@ class OrderResponse(BaseModel):
     shipping_address: ShippingAddressResponse
     items: list[OrderItemResponse]
     payment: PaymentSummaryResponse | None
+    refunds: list[RefundSummaryResponse] = Field(default_factory=list)
     status_history: list[OrderStatusHistoryResponse]
     created_at: datetime
     updated_at: datetime
@@ -118,3 +153,8 @@ class OrderResponse(BaseModel):
 class OrderListResponse(BaseModel):
     items: list[OrderResponse]
     total: int
+
+
+class ReconcileOrderResponse(BaseModel):
+    order: OrderResponse
+    action_taken: str

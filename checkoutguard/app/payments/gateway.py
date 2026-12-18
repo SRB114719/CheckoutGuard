@@ -53,6 +53,9 @@ class PaymentGateway(Protocol):
         *,
         gateway_ref: str,
         reason: str | None = None,
+        create_tombstone_if_missing: bool = False,
+        tombstone_amount_minor: int | None = None,
+        currency: str = "INR",
         commit: bool = True,
     ) -> GatewayCharge: ...
 
@@ -193,20 +196,56 @@ class MockPaymentGateway:
         *,
         gateway_ref: str,
         reason: str | None = None,
+        create_tombstone_if_missing: bool = False,
+        tombstone_amount_minor: int | None = None,
+        currency: str = "INR",
         commit: bool = True,
     ) -> GatewayCharge:
-        """Mark a ``pending`` charge as ``voided`` (cancellation tombstone)."""
+        """Mark a ``pending`` charge as ``voided`` (or write a voided tombstone if missing)."""
         charge = self.get_charge(db, gateway_ref=gateway_ref)
+        now = clock.now()
         if charge is None:
-            raise AppError(
-                "Gateway charge not found.",
-                code="GATEWAY_CHARGE_NOT_FOUND",
-                status_code=404,
+            if not create_tombstone_if_missing:
+                raise AppError(
+                    "Gateway charge not found.",
+                    code="GATEWAY_CHARGE_NOT_FOUND",
+                    status_code=404,
+                )
+            if tombstone_amount_minor is None:
+                raise AppError(
+                    "tombstone_amount_minor is required when creating a voided tombstone.",
+                    code="INVALID_AMOUNT",
+                    status_code=422,
+                )
+            _validate_amount_and_currency(tombstone_amount_minor, currency)
+            tombstone = GatewayCharge(
+                gateway_ref=gateway_ref,
+                status=GatewayChargeStatus.VOIDED.value,
+                amount_minor=tombstone_amount_minor,
+                currency=currency,
+                failure_reason=reason or "Voided tombstone",
+                created_at=now,
+                updated_at=now,
             )
+            try:
+                with db.begin_nested():
+                    db.add(tombstone)
+                    db.flush()
+            except IntegrityError:
+                charge = self.get_charge(db, gateway_ref=gateway_ref)
+                if charge is None:
+                    raise
+            else:
+                if commit:
+                    db.commit()
+                else:
+                    db.flush()
+                return tombstone
+
+        assert charge is not None
         if charge.status == GatewayChargeStatus.VOIDED.value:
             return charge
 
-        now = clock.now()
         result = db.execute(
             update(GatewayCharge)
             .where(
@@ -402,4 +441,52 @@ class MockPaymentGateway:
                 gateway_ref=refund.gateway_ref,
                 record_id=refund.id,
             )
+        return refund
+
+    def settle_pending_refund(
+        self,
+        db: Session,
+        clock: Clock,
+        *,
+        gateway_ref: str,
+        succeed: bool = True,
+        failure_reason: str | None = None,
+        commit: bool = True,
+    ) -> GatewayRefund:
+        """Transition a ``pending`` or ``unknown`` refund to ``succeeded`` or ``failed``."""
+        refund = self.get_refund(db, gateway_ref=gateway_ref)
+        if refund is None:
+            raise AppError(
+                "Gateway refund not found.",
+                code="GATEWAY_REFUND_NOT_FOUND",
+                status_code=404,
+            )
+
+        now = clock.now()
+        next_status = (
+            GatewayRefundStatus.SUCCEEDED.value if succeed else GatewayRefundStatus.FAILED.value
+        )
+        next_reason = None if succeed else (failure_reason or "Refund settlement failed")
+        result = db.execute(
+            update(GatewayRefund)
+            .where(
+                GatewayRefund.id == refund.id,
+                GatewayRefund.status.in_(
+                    (GatewayRefundStatus.PENDING.value, GatewayRefundStatus.UNKNOWN.value)
+                ),
+            )
+            .values(status=next_status, failure_reason=next_reason, updated_at=now)
+        )
+        if result.rowcount == 0:
+            raise AppError(
+                "Gateway refund is already settled.",
+                code="GATEWAY_REFUND_NOT_PENDING",
+                status_code=409,
+            )
+
+        if commit:
+            db.commit()
+        else:
+            db.flush()
+        db.refresh(refund)
         return refund

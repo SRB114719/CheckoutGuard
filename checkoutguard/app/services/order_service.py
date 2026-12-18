@@ -4,25 +4,29 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models.orders import Order, OrderItem, OrderStatusHistory, Payment
+from app.models.orders import Order, OrderItem, OrderStatusHistory, Payment, Refund
 from app.schemas.order import (
     OrderItemResponse,
     OrderListResponse,
     OrderResponse,
     OrderStatusHistoryResponse,
     PaymentSummaryResponse,
+    RefundSummaryResponse,
     ShippingAddressResponse,
 )
 
 
 def build_order_response(db: Session, order: Order) -> OrderResponse:
-    """Assemble a full ``OrderResponse`` including items, latest payment, and history."""
+    """Assemble a full ``OrderResponse`` including items, payment, refunds, and history."""
     items = db.scalars(
         select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.id.asc())
     ).all()
     payment = db.scalar(
         select(Payment).where(Payment.order_id == order.id).order_by(Payment.id.desc())
     )
+    refunds = db.scalars(
+        select(Refund).where(Refund.order_id == order.id).order_by(Refund.attempt_number.asc())
+    ).all()
     history = db.scalars(
         select(OrderStatusHistory)
         .where(OrderStatusHistory.order_id == order.id)
@@ -50,6 +54,7 @@ def build_order_response(db: Session, order: Order) -> OrderResponse:
         ),
         items=[OrderItemResponse.model_validate(item) for item in items],
         payment=PaymentSummaryResponse.model_validate(payment) if payment is not None else None,
+        refunds=[RefundSummaryResponse.model_validate(ref) for ref in refunds],
         status_history=[OrderStatusHistoryResponse.model_validate(entry) for entry in history],
         created_at=order.created_at,
         updated_at=order.updated_at,
