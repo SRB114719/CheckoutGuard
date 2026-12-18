@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Checkout &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<section class="page-header">
+  <h1 data-testid="page-heading">Checkout</h1>
+  <a href="/cart" class="btn btn-outline btn-sm" data-testid="back-to-cart">&larr; Edit Cart</a>
+</section>
+
+{% if coupon_error %}
+  <div class="alert alert-error" role="alert" data-testid="checkout-coupon-warning">
+    {{ coupon_error }}
+  </div>
+{% endif %}
+
+<div id="checkout-error" class="alert alert-error hidden" role="alert" data-testid="checkout-error"></div>
+
+<div class="two-col">
+  <form id="checkout-form" class="card" data-testid="checkout-form">
+    <h2>Shipping Address</h2>
+    <div class="form-group">
+      <label for="shipping-full-name">Full name</label>
+      <input
+        id="shipping-full-name"
+        name="full_name"
+        type="text"
+        maxlength="120"
+        required
+        data-testid="shipping-full-name"
+      >
+    </div>
+    <div class="form-group">
+      <label for="shipping-line1">Address line 1</label>
+      <input
+        id="shipping-line1"
+        name="line1"
+        type="text"
+        maxlength="200"
+        required
+        data-testid="shipping-line1"
+      >
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="shipping-city">City</label>
+        <input
+          id="shipping-city"
+          name="city"
+          type="text"
+          maxlength="100"
+          required
+          data-testid="shipping-city"
+        >
+      </div>
+      <div class="form-group">
+        <label for="shipping-state">State</label>
+        <input
+          id="shipping-state"
+          name="state"
+          type="text"
+          maxlength="100"
+          required
+          data-testid="shipping-state"
+        >
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="shipping-postal-code">PIN / Postal code</label>
+        <input
+          id="shipping-postal-code"
+          name="postal_code"
+          type="text"
+          minlength="4"
+          maxlength="20"
+          required
+          data-testid="shipping-postal-code"
+        >
+      </div>
+      <div class="form-group">
+        <label for="shipping-country">Country (ISO-2)</label>
+        <input
+          id="shipping-country"
+          name="country"
+          type="text"
+          minlength="2"
+          maxlength="2"
+          value="IN"
+          required
+          data-testid="shipping-country"
+        >
+      </div>
+    </div>
+
+    <h2>Coupon &amp; QA Payment Scenario</h2>
+    <div class="form-group">
+      <label for="checkout-coupon">Coupon code (optional)</label>
+      <input
+        id="checkout-coupon"
+        name="coupon_code"
+        type="text"
+        maxlength="64"
+        value="{{ applied_coupon_code }}"
+        placeholder="e.g. DEMO10 or FLAT500"
+        data-testid="checkout-coupon"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="payment-token-select">Mock Payment Token (QA Scenario)</label>
+      <select id="payment-token-select" name="payment_token" data-testid="payment-token-select">
+        <option value="tok_visa">tok_visa &mdash; Succeed (Happy Path)</option>
+        <option value="tok_decline">tok_decline &mdash; Decline (402 Payment Failed)</option>
+        <option value="tok_timeout">tok_timeout &mdash; Timeout (504 Gateway Timeout)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="idempotency-key">Idempotency-Key</label>
+      <input
+        id="idempotency-key"
+        name="idempotency_key"
+        type="text"
+        value="{{ checkout_idempotency_key }}"
+        readonly
+        class="mono-input"
+        data-testid="idempotency-key"
+      >
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" data-testid="place-order-btn">
+      Place Order
+    </button>
+  </form>
+
+  <aside class="card summary-card" data-testid="checkout-summary">
+    <h2>Order Summary</h2>
+    <ul class="mini-item-list">
+      {% for item in cart.items %}
+        <li data-testid="checkout-item-{{ item.sku }}">
+          <span>{{ item.product_name }} &times; {{ item.quantity }}</span>
+          <span>{{ item.line_total_minor | inr }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <dl class="summary-lines">
+      <div>
+        <dt>Subtotal</dt>
+        <dd data-testid="summary-subtotal">{{ pricing.subtotal_minor | inr }}</dd>
+      </div>
+      <div>
+        <dt>Discount{% if applied_coupon_code and not coupon_error %} ({{ applied_coupon_code }}){% endif %}</dt>
+        <dd data-testid="summary-discount">{{ (-pricing.discount_minor) | inr if pricing.discount_minor > 0 else (0 | inr) }}</dd>
+      </div>
+      <div>
+        <dt>Tax</dt>
+        <dd data-testid="summary-tax">{{ pricing.tax_minor | inr }}</dd>
+      </div>
+      <div>
+        <dt>Shipping</dt>
+        <dd data-testid="summary-shipping">{{ pricing.shipping_minor | inr }}</dd>
+      </div>
+      <div class="summary-total">
+        <dt>Total</dt>
+        <dd data-testid="summary-total">{{ pricing.total_minor | inr }}</dd>
+      </div>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

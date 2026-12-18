@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Catalogue &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1 data-testid="page-heading">Product Catalogue</h1>
+    <p class="muted" data-testid="catalogue-count">{{ total_products }} active product(s)</p>
+  </div>
+
+  <form method="get" action="/" class="search-form" data-testid="search-form">
+    {% if selected_category %}
+      <input type="hidden" name="category" value="{{ selected_category }}">
+    {% endif %}
+    <input
+      type="search"
+      name="q"
+      value="{{ search_query }}"
+      placeholder="Search by name, description, or SKU..."
+      aria-label="Search products"
+      data-testid="search-input"
+    >
+    <button type="submit" class="btn btn-primary" data-testid="search-submit">Search</button>
+    {% if search_query or selected_category %}
+      <a href="/" class="btn btn-outline" data-testid="search-reset">Reset</a>
+    {% endif %}
+  </form>
+</section>
+
+<nav class="category-pills" aria-label="Filter by category">
+  <a
+    href="/{% if search_query %}?q={{ search_query | urlencode }}{% endif %}"
+    class="pill {% if not selected_category %}active{% endif %}"
+    data-testid="category-filter-all"
+  >All</a>
+  {% for cat in categories %}
+    <a
+      href="/?category={{ cat.slug | urlencode }}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}"
+      class="pill {% if selected_category == cat.slug %}active{% endif %}"
+      data-testid="category-filter-{{ cat.slug }}"
+    >{{ cat.name }}</a>
+  {% endfor %}
+</nav>
+
+{% if products %}
+  <div class="product-grid" data-testid="product-grid">
+    {% for product in products %}
+      <article class="card product-card" data-testid="product-card-{{ product.sku }}">
+        <div class="card-body">
+          <span class="badge badge-neutral">{{ product.category_name }}</span>
+          <h2 class="product-title">
+            <a href="/products/{{ product.id }}" data-testid="product-link-{{ product.sku }}">
+              {{ product.name }}
+            </a>
+          </h2>
+          <p class="sku muted">SKU: {{ product.sku }}</p>
+          <p class="product-desc">{{ product.description }}</p>
+        </div>
+        <div class="card-footer">
+          <div class="price-row">
+            <span class="price" data-testid="product-price-{{ product.sku }}">
+              {{ product.price_minor | inr }}
+            </span>
+            {% if product.available_quantity > 0 %}
+              <span class="stock stock-ok" data-testid="product-stock-{{ product.sku }}">
+                {{ product.available_quantity }} available
+              </span>
+            {% else %}
+              <span class="stock stock-out" data-testid="product-stock-{{ product.sku }}">
+                Out of stock
+              </span>
+            {% endif %}
+          </div>
+          {% if product.available_quantity > 0 %}
+            <button
+              type="button"
+              class="btn btn-primary btn-block js-quick-add"
+              data-product-id="{{ product.id }}"
+              data-testid="add-to-cart-{{ product.sku }}"
+            >
+              Add to Cart
+            </button>
+          {% else %}
+            <button
+              type="button"
+              class="btn btn-outline btn-block"
+              disabled
+              data-testid="add-to-cart-{{ product.sku }}"
+            >
+              Unavailable
+            </button>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state" data-testid="catalogue-empty">
+    <p>No active products matched your filter.</p>
+    <a href="/" class="btn btn-outline">View all products</a>
+  </div>
+{% endif %}
+{% endblock %}

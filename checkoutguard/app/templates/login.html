@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Log in &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<section class="auth-card card">
+  <h1 data-testid="page-heading">Log in</h1>
+  <div id="auth-error" class="alert alert-error hidden" role="alert" data-testid="auth-error"></div>
+
+  <form id="login-form" data-next="{{ next_path }}" data-testid="login-form">
+    <div class="form-group">
+      <label for="login-email">Email</label>
+      <input
+        id="login-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        data-testid="login-email"
+      >
+    </div>
+    <div class="form-group">
+      <label for="login-password">Password</label>
+      <input
+        id="login-password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        data-testid="login-password"
+      >
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" data-testid="login-submit">
+      Log in
+    </button>
+  </form>
+
+  <p class="auth-switch">
+    New to CheckoutGuard?
+    <a href="/register?next={{ next_path | urlencode }}" data-testid="switch-to-register">Create an account</a>
+  </p>
+</section>
+{% endblock %}

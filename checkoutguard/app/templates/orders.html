@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Orders &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<section class="page-header">
+  <h1 data-testid="page-heading">Order History</h1>
+  <p class="muted" data-testid="orders-count">{{ total_orders }} order(s)</p>
+</section>
+
+{% if orders %}
+  <div class="card">
+    <table class="data-table" data-testid="orders-list">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Placed</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr data-testid="order-row-{{ order.order_number }}">
+            <td class="mono">{{ order.order_number }}</td>
+            <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+            <td>
+              <span
+                class="badge badge-status-{{ order.status }}"
+                data-testid="order-status-{{ order.order_number }}"
+              >{{ order.status }}</span>
+            </td>
+            <td data-testid="order-total-{{ order.order_number }}">{{ order.total_minor | inr }}</td>
+            <td>
+              <a
+                href="/orders/{{ order.id }}"
+                class="btn btn-outline btn-sm"
+                data-testid="order-link-{{ order.order_number }}"
+              >View Details</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state card" data-testid="orders-empty">
+    <p>You have not placed any orders yet.</p>
+    <a href="/" class="btn btn-primary">Start Shopping</a>
+  </div>
+{% endif %}
+{% endblock %}

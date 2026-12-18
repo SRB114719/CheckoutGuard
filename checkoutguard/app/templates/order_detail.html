@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="/orders" data-testid="back-to-orders">&larr; Back to orders</a>
+</div>
+
+<section class="page-header">
+  <div>
+    <h1 data-testid="order-number">Order {{ order.order_number }}</h1>
+    <p class="muted">Placed {{ order.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+  </div>
+  <span class="badge badge-status-{{ order.status }}" data-testid="order-status">
+    {{ order.status }}
+  </span>
+</section>
+
+<div id="cancel-error" class="alert alert-error hidden" role="alert" data-testid="cancel-error"></div>
+
+<div class="two-col">
+  <div>
+    <section class="card section-stack">
+      <h2>Items</h2>
+      <table class="data-table" data-testid="order-items-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items %}
+            <tr data-testid="order-item-{{ item.sku }}">
+              <td>
+                <strong>{{ item.product_name }}</strong>
+                <div class="muted small">SKU: {{ item.sku }}</div>
+              </td>
+              <td>{{ item.unit_price_minor | inr }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.line_total_minor | inr }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card section-stack">
+      <h2>Status Timeline</h2>
+      <ul class="timeline" data-testid="status-history-list">
+        {% for entry in order.status_history %}
+          <li>
+            <strong>{{ entry.to_status }}</strong>
+            {% if entry.from_status %}<span class="muted">(from {{ entry.from_status }})</span>{% endif %}
+            {% if entry.reason %} &mdash; {{ entry.reason }}{% endif %}
+            <div class="muted small">{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <aside>
+    <section class="card summary-card section-stack">
+      <h2>Totals &amp; Payment</h2>
+      <dl class="summary-lines">
+        <div>
+          <dt>Subtotal</dt>
+          <dd data-testid="order-subtotal">{{ order.subtotal_minor | inr }}</dd>
+        </div>
+        <div>
+          <dt>Discount</dt>
+          <dd data-testid="order-discount">{{ (-order.discount_minor) | inr if order.discount_minor > 0 else (0 | inr) }}</dd>
+        </div>
+        <div>
+          <dt>Tax</dt>
+          <dd data-testid="order-tax">{{ order.tax_minor | inr }}</dd>
+        </div>
+        <div>
+          <dt>Shipping</dt>
+          <dd data-testid="order-shipping">{{ order.shipping_minor | inr }}</dd>
+        </div>
+        <div class="summary-total">
+          <dt>Total</dt>
+          <dd data-testid="order-total">{{ order.total_minor | inr }}</dd>
+        </div>
+      </dl>
+
+      {% if order.payment %}
+        <p class="small" data-testid="order-payment-status">
+          Payment status: <strong>{{ order.payment.status }}</strong>
+        </p>
+      {% endif %}
+
+      {% if order.refunds %}
+        <div class="small" data-testid="order-refunds-summary">
+          <strong>Refund attempts:</strong>
+          <ul>
+            {% for ref in order.refunds %}
+              <li>Attempt #{{ ref.attempt_number }}: {{ ref.status }} ({{ ref.amount_minor | inr }})</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card section-stack" data-testid="order-shipping-address">
+      <h2>Shipping Address</h2>
+      <p>
+        <strong>{{ order.shipping_address.full_name }}</strong><br>
+        {{ order.shipping_address.line1 }}<br>
+        {{ order.shipping_address.city }}, {{ order.shipping_address.state }} {{ order.shipping_address.postal_code }}<br>
+        {{ order.shipping_address.country }}
+      </p>
+    </section>
+
+    {% if can_cancel %}
+      <section class="card section-stack">
+        <h2>Cancel Order</h2>
+        <form
+          id="cancel-order-form"
+          data-order-id="{{ order.id }}"
+          data-testid="cancel-order-form"
+        >
+          <div class="form-group">
+            <label for="cancel-reason-input">Reason (optional)</label>
+            <input
+              id="cancel-reason-input"
+              name="reason"
+              type="text"
+              maxlength="255"
+              placeholder="e.g. Ordered by mistake"
+              data-testid="cancel-reason-input"
+            >
+          </div>
+          <input
+            type="hidden"
+            id="cancel-idempotency-key"
+            value="{{ cancel_idempotency_key }}"
+            data-testid="cancel-idempotency-key"
+          >
+          <button type="submit" class="btn btn-danger btn-block" data-testid="cancel-order-btn">
+            Cancel Order
+          </button>
+        </form>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

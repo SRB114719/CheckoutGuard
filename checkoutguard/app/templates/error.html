@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ error_title }} &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<section class="empty-state card" data-testid="error-page">
+  <p class="muted mono" data-testid="error-status">HTTP {{ status_code }}</p>
+  <h1 data-testid="error-title">{{ error_title }}</h1>
+  <p data-testid="error-message">{{ error_message }}</p>
+  <a href="/" class="btn btn-primary" data-testid="error-home-link">Return to Catalogue</a>
+</section>
+{% endblock %}

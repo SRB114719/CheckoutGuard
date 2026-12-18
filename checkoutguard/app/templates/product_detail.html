@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="/" data-testid="back-to-catalogue">&larr; Back to catalogue</a>
+</div>
+
+<section class="card detail-card" data-testid="product-detail">
+  <span class="badge badge-neutral" data-testid="product-category">{{ product.category_name }}</span>
+  <h1 data-testid="product-title">{{ product.name }}</h1>
+  <p class="sku muted" data-testid="product-sku">SKU: {{ product.sku }}</p>
+  <p class="detail-price" data-testid="product-price">{{ product.price_minor | inr }}</p>
+  <p class="detail-desc" data-testid="product-description">{{ product.description }}</p>
+
+  <p data-testid="product-stock">
+    {% if product.available_quantity > 0 %}
+      <span class="stock stock-ok">{{ product.available_quantity }} in stock</span>
+    {% else %}
+      <span class="stock stock-out">Out of stock</span>
+    {% endif %}
+  </p>
+
+  {% if product.available_quantity > 0 %}
+    <form id="detail-add-form" class="inline-form" data-product-id="{{ product.id }}" data-testid="add-to-cart-form">
+      <label for="qty-input">Quantity</label>
+      <input
+        id="qty-input"
+        type="number"
+        min="1"
+        max="{{ max_add_qty }}"
+        value="1"
+        required
+        data-testid="qty-input"
+      >
+      <button type="submit" class="btn btn-primary" data-testid="add-to-cart-btn">
+        Add to Cart
+      </button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

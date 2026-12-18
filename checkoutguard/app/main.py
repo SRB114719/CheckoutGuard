@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api import admin, auth, cart, catalogue, health, orders
 from app.core.clock import Clock, SystemClock
@@ -14,6 +15,8 @@ from app.core.config import Settings
 from app.core.db import create_db_engine, create_session_factory
 from app.core.errors import register_error_handlers
 from app.payments.gateway import MockPaymentGateway, PaymentGateway
+from app.web import storefront
+from app.web.templating import STATIC_DIR
 
 API_PREFIX = "/api/v1"
 
@@ -40,10 +43,12 @@ def create_app(
     app.state.gateway = gateway or MockPaymentGateway()
 
     register_error_handlers(app)
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(catalogue.router, prefix=API_PREFIX)
     app.include_router(cart.router, prefix=API_PREFIX)
     app.include_router(orders.router, prefix=API_PREFIX)
     app.include_router(admin.router, prefix=API_PREFIX)
+    app.include_router(storefront.router)
     return app

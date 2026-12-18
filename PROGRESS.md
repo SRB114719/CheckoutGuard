@@ -16,8 +16,8 @@ Seeded faults measure whether the tests actually catch bugs.
 | # | Milestone | Status |
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
-| M2 | Database design and e-commerce backend | Done (M2.1 `6b2e8a5` .. M2.10 `17a220a`; M2.11 verified, awaiting commit) |
-| M3 | E-commerce storefront | Planned |
+| M2 | Database design and e-commerce backend | Done (M2.1 `6b2e8a5` .. M2.11 `0b4aaba`) |
+| M3 | E-commerce storefront | **In progress** (planning) |
 | M4 | Unit, API, integration and database testing | Planned |
 | M5 | Playwright end-to-end testing | Planned |
 | M6 | Fault injection | Planned |
@@ -51,15 +51,16 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.8: Orders API (`GET /api/v1/orders`, `GET /api/v1/orders/{id}`), shipping address migration `0003_order_shipping_address.py`, and two-transaction idempotent checkout (`POST /api/v1/checkout`, `Idempotency-Key`, zero-total fast path, timeout retry safety), and 6 API/SQL tests (112 total) — committed at `ff59194`
 - [x] M2.9: Two-transaction order cancellation (`POST /api/v1/orders/{id}/cancel`, `voided` charge tombstone), full-order admin refunds (`POST /api/v1/admin/orders/{id}/refund`, `attempt_number` `1..3`, `restore_return`), and pending/unknown payment & refund reconciliation (`POST /api/v1/admin/orders/{id}/reconcile`), and 5 API/SQL tests (117 total) — committed at `a8da383`
 - [x] M2.10: Admin management API (categories, product PATCH with `model_fields_set`, coupons CRUD with UTC validation, order filtering, stock ledger endpoint), seeded demo coupons (`DEMO10`, `FLAT500`), and 2 new API tests + seed test update (119 total) — committed at `17a220a`
-- [x] M2.11: Backend hardening (`POST /api/v1/admin/maintenance/purge-expired` with UTC-aware cutoffs and unsettled-idempotency guardrail, HTTP error code mapping, `alembic.ini` `path_separator = os`, obsolete `.gitkeep` cleanup), full-lifecycle `/api/v1` E2E + invariant suite (121 total tests), and M2 closeout docs (`README.md`, `docs/architecture.md`, `PROGRESS.md`)
+- [x] M2.11: Backend hardening (`POST /api/v1/admin/maintenance/purge-expired` with UTC-aware cutoffs and unsettled-idempotency guardrail, HTTP error code mapping, `alembic.ini` `path_separator = os`, obsolete `.gitkeep` cleanup), full-lifecycle `/api/v1` E2E + invariant suite (121 total tests), and M2 closeout docs (`README.md`, `docs/architecture.md`, `PROGRESS.md`) — committed at `0b4aaba`
 - [x] Connected GitHub remote `origin` (`https://github.com/SRB114719/CheckoutGuard.git`) and pushed M2 commits to `main`
 
 ### Ongoing
-- None — M2 backend complete and verified; awaiting commit approval before planning M3 (E-commerce storefront).
+- M3: E-commerce storefront (server-rendered Jinja2 UI)
 
 ### Pending
+- [ ] M3: E-commerce storefront (server-rendered Jinja2 UI)
 - [ ] Add the `.private/` answer key during M6 (local only)
-- [ ] M3 to M10 as per the roadmap
+- [ ] M4 to M10 as per the roadmap
 
 ## Test Results and Verification
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CheckoutGuard Storefront{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body
+  data-csrf-cookie="{{ csrf_cookie_name }}"
+  data-csrf-header="{{ csrf_header_name }}"
+  data-authenticated="{{ 'true' if current_user else 'false' }}"
+>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="/" class="brand" data-testid="nav-brand">CheckoutGuard</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/" data-testid="nav-catalogue">Catalogue</a>
+        {% if current_user %}
+          <a href="/cart" data-testid="nav-cart">
+            Cart (<span data-testid="nav-cart-count">{{ nav_cart_count }}</span>)
+          </a>
+          <a href="/orders" data-testid="nav-orders">Orders</a>
+          <span class="nav-user" data-testid="nav-user-email">{{ current_user.email }}</span>
+          <button type="button" class="btn btn-outline btn-sm" id="logout-btn" data-testid="nav-logout">
+            Log out
+          </button>
+        {% else %}
+          <a href="/login" data-testid="nav-login">Log in</a>
+          <a href="/register" class="btn btn-primary btn-sm" data-testid="nav-register">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="flash-alert" class="alert hidden" role="alert" data-testid="flash-alert"></div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CheckoutGuard Demo Storefront &mdash; All credentials, products, and payments are fictional QA fixtures.</p>
+    </div>
+  </footer>
+
+  <script src="/static/storefront.js" defer></script>
+</body>
+</html>

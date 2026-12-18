@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart &mdash; CheckoutGuard{% endblock %}
+{% block content %}
+<section class="page-header">
+  <h1 data-testid="page-heading">Your Shopping Cart</h1>
+  {% if cart.items %}
+    <button type="button" id="clear-cart-btn" class="btn btn-outline btn-sm" data-testid="cart-clear-btn">
+      Clear Cart
+    </button>
+  {% endif %}
+</section>
+
+{% if cart.items %}
+  <div class="two-col">
+    <div class="card">
+      <table class="data-table" data-testid="cart-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Line Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart.items %}
+            <tr data-testid="cart-item-{{ item.sku }}">
+              <td>
+                <a href="/products/{{ item.product_id }}"><strong>{{ item.product_name }}</strong></a>
+                <div class="muted small">SKU: {{ item.sku }} ({{ item.available_quantity }} available)</div>
+              </td>
+              <td data-testid="cart-unit-price-{{ item.sku }}">{{ item.unit_price_minor | inr }}</td>
+              <td>
+                <div class="qty-controls">
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    value="{{ item.quantity }}"
+                    class="qty-field"
+                    aria-label="Quantity for {{ item.product_name }}"
+                    data-product-id="{{ item.product_id }}"
+                    data-testid="cart-qty-{{ item.sku }}"
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm js-update-qty"
+                    data-product-id="{{ item.product_id }}"
+                    data-sku="{{ item.sku }}"
+                    data-testid="cart-update-{{ item.sku }}"
+                  >Update</button>
+                </div>
+              </td>
+              <td data-testid="cart-line-total-{{ item.sku }}">{{ item.line_total_minor | inr }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm js-remove-item"
+                  data-product-id="{{ item.product_id }}"
+                  data-testid="cart-remove-{{ item.sku }}"
+                >Remove</button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="card summary-card">
+      <h2>Cart Summary</h2>
+
+      <form id="coupon-preview-form" class="coupon-box" data-testid="coupon-preview-form">
+        <label for="coupon-input">Promo / Coupon code</label>
+        <div class="inline-form">
+          <input
+            id="coupon-input"
+            type="text"
+            maxlength="64"
+            placeholder="e.g. DEMO10"
+            data-testid="coupon-input"
+          >
+          <button type="submit" class="btn btn-outline" data-testid="coupon-apply-btn">Preview</button>
+        </div>
+        <p id="coupon-feedback" class="small hidden" data-testid="coupon-feedback"></p>
+      </form>
+
+      <dl class="summary-lines">
+        <div>
+          <dt>Items ({{ cart.item_count }})</dt>
+          <dd data-testid="cart-subtotal">{{ pricing.subtotal_minor | inr }}</dd>
+        </div>
+        <div>
+          <dt>Est. Tax</dt>
+          <dd data-testid="cart-est-tax">{{ pricing.tax_minor | inr }}</dd>
+        </div>
+        <div>
+          <dt>Est. Shipping</dt>
+          <dd data-testid="cart-est-shipping">{{ pricing.shipping_minor | inr }}</dd>
+        </div>
+        <div class="summary-total">
+          <dt>Est. Total</dt>
+          <dd data-testid="cart-est-total">{{ pricing.total_minor | inr }}</dd>
+        </div>
+      </dl>
+      <p class="muted small">
+        Free shipping on discounted subtotals of {{ free_shipping_threshold_minor | inr }} or more.
+      </p>
+
+      <a
+        href="/checkout"
+        id="proceed-to-checkout-link"
+        class="btn btn-primary btn-block"
+        data-testid="proceed-to-checkout"
+      >
+        Proceed to Checkout
+      </a>
+    </aside>
+  </div>
+{% else %}
+  <div class="empty-state card" data-testid="cart-empty">
+    <p>Your shopping cart is empty.</p>
+    <a href="/" class="btn btn-primary" data-testid="continue-shopping">Browse Catalogue</a>
+  </div>
+{% endif %}
+{% endblock %}
