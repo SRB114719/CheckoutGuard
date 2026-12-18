@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import admin, auth, catalogue, health
+from app.api import admin, auth, cart, catalogue, health
 from app.core.clock import Clock, SystemClock
 from app.core.config import Settings
 from app.core.db import create_db_engine, create_session_factory
@@ -37,5 +37,6 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None) -> 
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(catalogue.router, prefix=API_PREFIX)
+    app.include_router(cart.router, prefix=API_PREFIX)
     app.include_router(admin.router, prefix=API_PREFIX)
     return app
