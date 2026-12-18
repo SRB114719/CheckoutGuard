@@ -1,8 +1,8 @@
-"""Inventory schemas."""
+"""Inventory and append-only stock ledger schemas."""
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class AdjustInventoryRequest(BaseModel):
@@ -23,3 +23,21 @@ class InventoryResponse(BaseModel):
     reserved: int
     available_quantity: int
     updated_at: datetime
+
+
+class StockMovementResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    product_id: int
+    order_id: int | None
+    reason: str
+    quantity_delta: int
+    note: str | None
+    created_at: datetime
+
+
+class InventoryLedgerResponse(BaseModel):
+    inventory: InventoryResponse
+    on_hand_ledger_sum: int
+    movements: list[StockMovementResponse]

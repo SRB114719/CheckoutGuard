@@ -8,7 +8,11 @@ from app.core.clock import Clock
 from app.core.errors import AppError
 from app.models.catalogue import Inventory, StockMovement
 from app.models.enums import StockMovementReason
-from app.schemas.inventory import InventoryResponse
+from app.schemas.inventory import (
+    InventoryLedgerResponse,
+    InventoryResponse,
+    StockMovementResponse,
+)
 
 ON_HAND_LEDGER_REASONS: tuple[str, ...] = (
     StockMovementReason.RESTOCK.value,
@@ -303,3 +307,18 @@ def get_on_hand_ledger_sum(db: Session, product_id: int) -> int:
         )
     )
     return int(total or 0)
+
+
+def get_inventory_ledger_admin(db: Session, *, product_id: int) -> InventoryLedgerResponse:
+    """Return current inventory, computed on-hand ledger sum, and movement history."""
+    inventory = _ensure_inventory_exists(db, product_id)
+    movements = db.scalars(
+        select(StockMovement)
+        .where(StockMovement.product_id == product_id)
+        .order_by(StockMovement.id.asc())
+    ).all()
+    return InventoryLedgerResponse(
+        inventory=_to_inventory_response(inventory),
+        on_hand_ledger_sum=get_on_hand_ledger_sum(db, product_id),
+        movements=[StockMovementResponse.model_validate(mv) for mv in movements],
+    )

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.models.enums import OrderStatus
 from app.models.orders import Order, OrderItem, OrderStatusHistory, Payment, Refund
 from app.schemas.order import (
     OrderItemResponse,
@@ -73,6 +74,43 @@ def list_user_orders(db: Session, *, user_id: int) -> OrderListResponse:
 def get_user_order(db: Session, *, user_id: int, order_id: int) -> OrderResponse:
     """Return a single order owned by ``user_id`` or raise 404."""
     order = db.scalar(select(Order).where(Order.id == order_id, Order.user_id == user_id))
+    if order is None:
+        raise AppError(
+            "Order not found.",
+            code="ORDER_NOT_FOUND",
+            status_code=404,
+        )
+    return build_order_response(db, order)
+
+
+def list_orders_admin(
+    db: Session,
+    *,
+    status: str | None = None,
+    user_id: int | None = None,
+) -> OrderListResponse:
+    """Return orders across all users with optional status and user_id filters."""
+    stmt = select(Order).order_by(Order.id.desc())
+    if status is not None:
+        allowed = {member.value for member in OrderStatus}
+        if status not in allowed:
+            raise AppError(
+                f"Invalid order status '{status}'.",
+                code="INVALID_ORDER_STATUS",
+                status_code=422,
+            )
+        stmt = stmt.where(Order.status == status)
+    if user_id is not None:
+        stmt = stmt.where(Order.user_id == user_id)
+
+    orders = db.scalars(stmt).all()
+    items = [build_order_response(db, order) for order in orders]
+    return OrderListResponse(items=items, total=len(items))
+
+
+def get_order_admin(db: Session, *, order_id: int) -> OrderResponse:
+    """Return any user's order by ID for admin inspection."""
+    order = db.get(Order, order_id)
     if order is None:
         raise AppError(
             "Order not found.",

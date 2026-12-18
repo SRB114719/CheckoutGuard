@@ -8,8 +8,8 @@ from alembic import command
 from app.core.clock import FixedClock
 from app.core.db import create_db_engine, create_session_factory
 from app.core.security import verify_password
-from app.models import Category, Inventory, Product, StockMovement, User
-from app.seed.demo_data import DEMO_CATEGORIES, DEMO_PRODUCTS, seed_demo_data
+from app.models import Category, Coupon, Inventory, Product, StockMovement, User
+from app.seed.demo_data import DEMO_CATEGORIES, DEMO_COUPONS, DEMO_PRODUCTS, seed_demo_data
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
@@ -35,6 +35,7 @@ def test_seed_demo_data_is_idempotent_and_records_restock_ledger(tmp_path: Path)
             assert db.scalar(select(func.count(Product.id))) == len(DEMO_PRODUCTS)
             assert db.scalar(select(func.count(Inventory.id))) == len(DEMO_PRODUCTS)
             assert db.scalar(select(func.count(StockMovement.id))) == len(DEMO_PRODUCTS)
+            assert db.scalar(select(func.count(Coupon.id))) == len(DEMO_COUPONS)
 
             admin = db.scalar(select(User).where(User.email == "admin@checkoutguard.demo"))
             assert admin is not None

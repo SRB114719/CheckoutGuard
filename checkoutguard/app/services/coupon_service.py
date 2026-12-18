@@ -9,6 +9,12 @@ from app.core.errors import AppError
 from app.core.money import apply_basis_points
 from app.models.coupons import Coupon, CouponRedemption
 from app.models.enums import CouponDiscountType, CouponRedemptionStatus
+from app.schemas.coupon import (
+    CouponListResponse,
+    CouponResponse,
+    CreateCouponRequest,
+    UpdateCouponRequest,
+)
 
 ACTIVE_REDEMPTION_STATUSES: tuple[str, ...] = (
     CouponRedemptionStatus.RESERVED.value,
@@ -260,3 +266,109 @@ def release_coupon(
         db.flush()
     db.refresh(redemption)
     return redemption
+
+
+def create_coupon_admin(
+    db: Session,
+    clock: Clock,
+    *,
+    payload: CreateCouponRequest,
+) -> CouponResponse:
+    """Create a coupon enforcing uniqueness and database invariants."""
+    code = normalize_coupon_code(payload.code)
+    existing = db.scalar(select(Coupon).where(Coupon.code == code))
+    if existing is not None:
+        raise AppError(
+            "A coupon with this code already exists.",
+            code="COUPON_CONFLICT",
+            status_code=409,
+        )
+
+    now = clock.now()
+    coupon = Coupon(
+        code=code,
+        discount_type=payload.discount_type.value,
+        discount_value=payload.discount_value,
+        min_order_minor=payload.min_order_minor,
+        max_discount_minor=payload.max_discount_minor,
+        max_uses=payload.max_uses,
+        max_uses_per_user=payload.max_uses_per_user,
+        used_count=0,
+        starts_at=payload.starts_at,
+        ends_at=payload.ends_at,
+        is_active=payload.is_active,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(coupon)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise AppError(
+            "A coupon with this code already exists.",
+            code="COUPON_CONFLICT",
+            status_code=409,
+        ) from exc
+
+    db.commit()
+    db.refresh(coupon)
+    return CouponResponse.model_validate(coupon)
+
+
+def list_coupons_admin(db: Session) -> CouponListResponse:
+    """Return all coupons (active and inactive) ordered by ID."""
+    coupons = db.scalars(select(Coupon).order_by(Coupon.id.asc())).all()
+    items = [CouponResponse.model_validate(c) for c in coupons]
+    return CouponListResponse(items=items, total=len(items))
+
+
+def update_coupon_admin(
+    db: Session,
+    clock: Clock,
+    *,
+    coupon_id: int,
+    payload: UpdateCouponRequest,
+) -> CouponResponse:
+    """Partially update a coupon using ``model_fields_set``."""
+    coupon = db.get(Coupon, coupon_id)
+    if coupon is None:
+        raise AppError("Coupon not found.", code="COUPON_NOT_FOUND", status_code=404)
+
+    fields_set = payload.model_fields_set
+    if "is_active" in fields_set:
+        assert payload.is_active is not None
+        coupon.is_active = payload.is_active
+    if "max_discount_minor" in fields_set:
+        coupon.max_discount_minor = payload.max_discount_minor
+    if "max_uses" in fields_set:
+        if payload.max_uses is not None and payload.max_uses < coupon.used_count:
+            raise AppError(
+                "max_uses cannot be set below current used_count.",
+                code="INVALID_COUPON_UPDATE",
+                status_code=422,
+            )
+        coupon.max_uses = payload.max_uses
+    if "max_uses_per_user" in fields_set:
+        coupon.max_uses_per_user = payload.max_uses_per_user
+    if "starts_at" in fields_set:
+        coupon.starts_at = payload.starts_at
+    if "ends_at" in fields_set:
+        coupon.ends_at = payload.ends_at
+
+    if (
+        coupon.starts_at is not None
+        and coupon.ends_at is not None
+        and coupon.starts_at >= coupon.ends_at
+    ):
+        db.rollback()
+        raise AppError(
+            "starts_at must be earlier than ends_at.",
+            code="INVALID_COUPON_UPDATE",
+            status_code=422,
+        )
+
+    coupon.updated_at = clock.now()
+    db.commit()
+    db.refresh(coupon)
+    return CouponResponse.model_validate(coupon)

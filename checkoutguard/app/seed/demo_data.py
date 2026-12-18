@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 from app.core.clock import Clock, SystemClock
 from app.core.security import hash_password
 from app.models.catalogue import Category, Inventory, Product, StockMovement
-from app.models.enums import StockMovementReason, UserRole
+from app.models.coupons import Coupon
+from app.models.enums import CouponDiscountType, StockMovementReason, UserRole
 from app.models.identity import User
 
 # Demo-only fallback password when CHECKOUTGUARD_DEMO_PASSWORD is not set.
@@ -91,6 +92,39 @@ DEMO_PRODUCTS: tuple[_DemoProduct, ...] = (
         price_minor=99_900,
         initial_stock=5,
         is_active=False,
+    ),
+)
+
+
+@dataclass(frozen=True)
+class _DemoCoupon:
+    code: str
+    discount_type: CouponDiscountType
+    discount_value: int
+    min_order_minor: int = 0
+    max_discount_minor: int | None = None
+    max_uses: int | None = None
+    max_uses_per_user: int | None = None
+    is_active: bool = True
+
+
+DEMO_COUPONS: tuple[_DemoCoupon, ...] = (
+    _DemoCoupon(
+        code="DEMO10",
+        discount_type=CouponDiscountType.PERCENT_BP,
+        discount_value=1_000,
+        min_order_minor=100_000,
+        max_discount_minor=100_000,
+        max_uses=100,
+        max_uses_per_user=3,
+    ),
+    _DemoCoupon(
+        code="FLAT500",
+        discount_type=CouponDiscountType.FIXED_MINOR,
+        discount_value=50_000,
+        min_order_minor=200_000,
+        max_uses=50,
+        max_uses_per_user=1,
     ),
 )
 
@@ -208,5 +242,27 @@ def seed_demo_data(
                     created_at=now,
                 )
             )
+
+    for coupon_spec in DEMO_COUPONS:
+        existing_coupon = db.scalar(select(Coupon).where(Coupon.code == coupon_spec.code))
+        if existing_coupon is not None:
+            continue
+        db.add(
+            Coupon(
+                code=coupon_spec.code,
+                discount_type=coupon_spec.discount_type.value,
+                discount_value=coupon_spec.discount_value,
+                min_order_minor=coupon_spec.min_order_minor,
+                max_discount_minor=coupon_spec.max_discount_minor,
+                max_uses=coupon_spec.max_uses,
+                max_uses_per_user=coupon_spec.max_uses_per_user,
+                used_count=0,
+                starts_at=None,
+                ends_at=None,
+                is_active=coupon_spec.is_active,
+                created_at=now,
+                updated_at=now,
+            )
+        )
 
     db.commit()
