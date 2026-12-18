@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.clock import Clock
 from app.core.config import Settings
@@ -13,6 +13,7 @@ from app.core.security import constant_time_equals
 from app.models.enums import UserRole
 from app.models.identity import Session as AuthSession
 from app.models.identity import User
+from app.payments.gateway import PaymentGateway
 from app.services.auth_service import authenticate_session
 
 _UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
@@ -24,6 +25,14 @@ def get_settings(request: Request) -> Settings:
 
 def get_clock(request: Request) -> Clock:
     return request.app.state.clock
+
+
+def get_gateway(request: Request) -> PaymentGateway:
+    return request.app.state.gateway
+
+
+def get_session_factory(request: Request) -> sessionmaker[Session]:
+    return request.app.state.session_factory
 
 
 def get_current_session_and_user(

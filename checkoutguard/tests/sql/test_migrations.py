@@ -54,6 +54,16 @@ def test_alembic_upgrade_downgrade_round_trip(tmp_path: Path) -> None:
 
         session_cols = {col["name"] for col in inspector.get_columns("sessions")}
         assert {"csrf_token", "last_seen_at"}.issubset(session_cols)
+
+        order_cols = {col["name"] for col in inspector.get_columns("orders")}
+        assert {
+            "shipping_full_name",
+            "shipping_line1",
+            "shipping_city",
+            "shipping_state",
+            "shipping_postal_code",
+            "shipping_country",
+        }.issubset(order_cols)
     finally:
         engine.dispose()
 

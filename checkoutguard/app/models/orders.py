@@ -62,6 +62,24 @@ class Order(TimestampMixin, Base):
     tax_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     shipping_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     total_minor: Mapped[int] = mapped_column(Integer, nullable=False)
+    shipping_full_name: Mapped[str] = mapped_column(
+        String(120), nullable=False, default="", server_default=""
+    )
+    shipping_line1: Mapped[str] = mapped_column(
+        String(200), nullable=False, default="", server_default=""
+    )
+    shipping_city: Mapped[str] = mapped_column(
+        String(100), nullable=False, default="", server_default=""
+    )
+    shipping_state: Mapped[str] = mapped_column(
+        String(100), nullable=False, default="", server_default=""
+    )
+    shipping_postal_code: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="", server_default=""
+    )
+    shipping_country: Mapped[str] = mapped_column(
+        String(2), nullable=False, default="IN", server_default="IN"
+    )
 
 
 class OrderItem(Base):

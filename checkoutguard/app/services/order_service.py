@@ -1,0 +1,77 @@
+"""Order query and response serialization service."""
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError
+from app.models.orders import Order, OrderItem, OrderStatusHistory, Payment
+from app.schemas.order import (
+    OrderItemResponse,
+    OrderListResponse,
+    OrderResponse,
+    OrderStatusHistoryResponse,
+    PaymentSummaryResponse,
+    ShippingAddressResponse,
+)
+
+
+def build_order_response(db: Session, order: Order) -> OrderResponse:
+    """Assemble a full ``OrderResponse`` including items, latest payment, and history."""
+    items = db.scalars(
+        select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.id.asc())
+    ).all()
+    payment = db.scalar(
+        select(Payment).where(Payment.order_id == order.id).order_by(Payment.id.desc())
+    )
+    history = db.scalars(
+        select(OrderStatusHistory)
+        .where(OrderStatusHistory.order_id == order.id)
+        .order_by(OrderStatusHistory.id.asc())
+    ).all()
+
+    return OrderResponse(
+        id=order.id,
+        order_number=order.order_number,
+        user_id=order.user_id,
+        status=order.status,
+        currency=order.currency,
+        subtotal_minor=order.subtotal_minor,
+        discount_minor=order.discount_minor,
+        tax_minor=order.tax_minor,
+        shipping_minor=order.shipping_minor,
+        total_minor=order.total_minor,
+        shipping_address=ShippingAddressResponse(
+            full_name=order.shipping_full_name,
+            line1=order.shipping_line1,
+            city=order.shipping_city,
+            state=order.shipping_state,
+            postal_code=order.shipping_postal_code,
+            country=order.shipping_country,
+        ),
+        items=[OrderItemResponse.model_validate(item) for item in items],
+        payment=PaymentSummaryResponse.model_validate(payment) if payment is not None else None,
+        status_history=[OrderStatusHistoryResponse.model_validate(entry) for entry in history],
+        created_at=order.created_at,
+        updated_at=order.updated_at,
+    )
+
+
+def list_user_orders(db: Session, *, user_id: int) -> OrderListResponse:
+    """Return all orders belonging to ``user_id``, newest first."""
+    orders = db.scalars(
+        select(Order).where(Order.user_id == user_id).order_by(Order.id.desc())
+    ).all()
+    items = [build_order_response(db, order) for order in orders]
+    return OrderListResponse(items=items, total=len(items))
+
+
+def get_user_order(db: Session, *, user_id: int, order_id: int) -> OrderResponse:
+    """Return a single order owned by ``user_id`` or raise 404."""
+    order = db.scalar(select(Order).where(Order.id == order_id, Order.user_id == user_id))
+    if order is None:
+        raise AppError(
+            "Order not found.",
+            code="ORDER_NOT_FOUND",
+            status_code=404,
+        )
+    return build_order_response(db, order)
