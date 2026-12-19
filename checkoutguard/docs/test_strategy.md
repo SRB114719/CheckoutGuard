@@ -46,6 +46,15 @@ emits `<properties>` inside every `<testcase>` element:
 
 M7's `readiness/ingest` module reads these properties directly to weight failures by `severity`, group risk by `area`/`flow`, and verify seeded-fault detection in M6/M9.
 
+## 3b. Zero-Touch Isolated Fault Matrix (`checkoutguard/tools/`)
+
+- Production `checkoutguard/app/` remains unmodified on `main`.
+- `python -m tools.fault_matrix` copies `app/` into an isolated temporary overlay directory per opaque fault ID (`FT-01`..`FT-08`), installs a highest-priority `sys.meta_path[0]` finder via `sitecustomize.py`, runs `pytest --junitxml=...`, and removes the temp directory.
+- A fault is classified as **`caught`** only when:
+  1. All linked regression tests executed and **`passed`** on the unmutated baseline run, and
+  2. At least one linked test had an actual **`failed`** (`<failure>`) outcome (never `skipped` or `error`) matching `expected_failure_substrings`, with zero pytest collection/setup `<error>` outcomes.
+- Human-readable fault descriptions live exclusively in git-ignored `.private/fault_answer_key.json` and can be joined locally via `python -m tools.join_answer_key`.
+
 ## 4. Core SQL & Domain Invariants Verified
 
 1. **Money & Totals**: All monetary columns are integer INR paise (`Decimal` + `ROUND_HALF_UP`, floats rejected), and every order satisfies `total_minor = subtotal_minor - discount_minor + tax_minor + shipping_minor`.
