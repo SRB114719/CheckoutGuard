@@ -32,6 +32,9 @@ jobs:
       - name: Install
         run: pip install -e ".[dev]"
 
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
       - name: Lint
         run: ruff check .
 

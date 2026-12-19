@@ -1,6 +1,6 @@
 # Portfolio Progress Tracker
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-19_
 
 ## Project: CheckoutGuard (Quality Analyst track)
 
@@ -18,8 +18,8 @@ Seeded faults measure whether the tests actually catch bugs.
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
 | M2 | Database design and e-commerce backend | Done (M2.1 `6b2e8a5` .. M2.11 `0b4aaba`) |
 | M3 | E-commerce storefront | Done (commit `66916d0`) |
-| M4 | Unit, API, integration and database testing | **In progress** (planning) |
-| M5 | Playwright end-to-end testing | Planned |
+| M4 | Unit, API, integration and database testing | Done (commit `26ff6f2`) |
+| M5 | Playwright end-to-end testing | **In progress** (planning) |
 | M6 | Fault injection | Planned |
 | M7 | Release-readiness and risk engine | Planned |
 | M8 | QA dashboard | Planned |
@@ -54,14 +54,15 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.11: Backend hardening (`POST /api/v1/admin/maintenance/purge-expired` with UTC-aware cutoffs and unsettled-idempotency guardrail, HTTP error code mapping, `alembic.ini` `path_separator = os`, obsolete `.gitkeep` cleanup), full-lifecycle `/api/v1` E2E + invariant suite (121 total tests), and M2 closeout docs (`README.md`, `docs/architecture.md`, `PROGRESS.md`) — committed at `0b4aaba`
 - [x] Connected GitHub remote `origin` (`https://github.com/SRB114719/CheckoutGuard.git`) and pushed M2 commits to `main`
 - [x] M3: Server-rendered Jinja2 storefront (`app/web/`, 10 templates with stable `data-testid` attributes, `styles.css`, `storefront.js` with `textContent`-only DOM updates, CSRF header forwarding, `Idempotency-Key` on checkout & cancel, safe `?next=` validation, `Decimal`-based `₹X,XXX.XX` formatting), and 5 unit/API tests (126 total) — committed at `66916d0`
+- [x] M4: Risk-metadata taxonomy (`severity` / `area` / `flow`) across all suites with JUnit XML `<properties>` export, deterministic test factories (`tests/factories/`), pricing/coupon boundary suite, dynamic FastAPI security/RBAC/CSRF route matrix, storefront `data-testid`/INR/XSS contract suite, deterministic two-session contention & 18-table SQL invariant audit, and `docs/test_strategy.md` (152 total tests) — committed at `26ff6f2`
 
 ### Ongoing
-- M4: Unit, API, integration and database testing
+- M5: Playwright end-to-end UI testing
 
 ### Pending
-- [ ] M4: Unit, API, integration and database testing
+- [ ] M5: Playwright end-to-end testing
 - [ ] Add the `.private/` answer key during M6 (local only)
-- [ ] M5 to M10 as per the roadmap
+- [ ] M6 to M10 as per the roadmap
 
 ## Test Results and Verification
 
@@ -84,6 +85,9 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-18 | M3 lint | `ruff check .` | Passed (exit 0) |
 | 2026-12-18 | M3 formatting | `ruff format --check .` | Passed, 88 files (exit 0) |
 | 2026-12-18 | M3 tests | `pytest` | 126 passed, 1 warning (exit 0) |
+| 2026-12-19 | M4 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-19 | M4 formatting | `ruff format --check .` | Passed, 96 files (exit 0) |
+| 2026-12-19 | M4 tests + JUnit XML | `pytest --junitxml=...` | 152 passed, 1 warning; 152/152 `<testcase>` `<properties>` verified (exit 0) |
 
 **Not yet verified**
 - Local Python is 3.13 and CI is configured for 3.12 (check GitHub Actions run status on `origin/main`).
