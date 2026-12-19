@@ -2,6 +2,12 @@ import pytest
 
 from app.web.templating import STATIC_DIR, create_templates, format_inr, sanitize_next_path
 
+pytestmark = [
+    pytest.mark.severity("critical"),
+    pytest.mark.area("storefront"),
+    pytest.mark.flow("browse"),
+]
+
 
 def test_format_inr_from_integer_paise() -> None:
     assert format_inr(0) == "₹0.00"

@@ -7,6 +7,12 @@ from sqlalchemy.exc import StatementError
 from app.core.db import create_db_engine
 from app.core.types import UTCDateTime
 
+pytestmark = [
+    pytest.mark.severity("major"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
+
 metadata = MetaData()
 events = Table(
     "events",

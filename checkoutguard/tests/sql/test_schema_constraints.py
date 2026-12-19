@@ -29,6 +29,12 @@ from app.models import (
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("orders"),
+    pytest.mark.flow("foundation"),
+]
+
 
 @pytest.fixture
 def db_session(tmp_path: Path):

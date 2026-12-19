@@ -4,6 +4,12 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.services.pricing_service import calculate_pricing
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("pricing"),
+    pytest.mark.flow("checkout"),
+]
+
 
 def test_pricing_below_and_above_free_shipping_threshold() -> None:
     settings = Settings(

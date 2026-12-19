@@ -4,6 +4,12 @@ import pytest
 
 from app.core.clock import FixedClock, SystemClock
 
+pytestmark = [
+    pytest.mark.severity("major"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
+
 
 def test_fixed_clock_returns_start_time():
     start = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)

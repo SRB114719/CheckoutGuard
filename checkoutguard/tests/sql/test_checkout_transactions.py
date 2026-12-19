@@ -22,6 +22,12 @@ from app.services.checkout_service import execute_checkout
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 18, 15, 0, tzinfo=UTC)
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("orders"),
+    pytest.mark.flow("checkout"),
+]
+
 SHIPPING = ShippingAddressRequest(
     full_name="Test Buyer",
     line1="10 Park Street",

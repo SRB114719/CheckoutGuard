@@ -35,7 +35,7 @@ line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint.isort]
-known-first-party = ["app"]
+known-first-party = ["app", "tests"]
 
 [tool.ruff.lint]
 # E/F: pycodestyle + pyflakes, I: import order, B: bugbear, UP: modern syntax
@@ -46,6 +46,6 @@ testpaths = ["tests", "tests_readiness"]
 addopts = "-ra --strict-markers --strict-config"
 markers = [
     "severity(level): blocker | critical | major | minor, used by the readiness engine",
-    "area(name): feature area such as pricing, coupons, inventory, payment, orders",
-    "flow(name): business flow such as checkout, refund",
+    "area(name): system | security | auth | catalogue | inventory | cart | coupons | pricing | payment | orders | storefront",
+    "flow(name): foundation | browse | auth | cart | checkout | cancel | refund | reconcile | admin",
 ]

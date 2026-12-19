@@ -1,6 +1,6 @@
 # CheckoutGuard Architecture
 
-Status: M1 (foundation) and M2 (database design and e-commerce backend) are implemented; M3–M10 remain planned.
+Status: M1 (foundation), M2 (database design and e-commerce backend), and M3 (Jinja2 storefront UI) are implemented; M4 testing is in progress and M5–M10 remain planned.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
 
 ```
 checkoutguard/
-  app/         shop: api, core, models, payments, schemas, seed, services, static, templates
+  app/         shop: api, core, models, payments, schemas, seed, services, static, templates, web
   tests/       unit, api, sql, ui, factories
   readiness/   engine: ingest, store, scoring, flaky, decision, compare, bugs, config/policy.yaml
   reporting/   static dashboard generator and templates
@@ -58,8 +58,8 @@ Empty folders hold a `.gitkeep` placeholder that is removed when real files arri
 |---|---|---|
 | M1 | Project foundation and Git setup | Done |
 | M2 | Database design and e-commerce backend | Done |
-| M3 | E-commerce storefront | Planned |
-| M4 | Unit, API, integration and database testing | Planned |
+| M3 | E-commerce storefront | Done |
+| M4 | Unit, API, integration and database testing | In progress |
 | M5 | Playwright end-to-end testing | Planned |
 | M6 | Fault injection | Planned |
 | M7 | Release-readiness and risk engine | Planned |

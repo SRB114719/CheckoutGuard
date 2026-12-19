@@ -3,6 +3,12 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 
+pytestmark = [
+    pytest.mark.severity("major"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
+
 
 @pytest.fixture(autouse=True)
 def clean_environment(monkeypatch):

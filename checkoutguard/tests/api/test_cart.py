@@ -13,6 +13,12 @@ from app.main import create_app
 from app.models import Coupon, Inventory, Product
 from app.seed.demo_data import DEFAULT_DEMO_PASSWORD, seed_demo_data
 
+pytestmark = [
+    pytest.mark.severity("critical"),
+    pytest.mark.area("cart"),
+    pytest.mark.flow("cart"),
+]
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 START_TIME = datetime(2026, 12, 18, 10, 0, tzinfo=UTC)
 

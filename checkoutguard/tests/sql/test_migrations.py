@@ -1,10 +1,17 @@
 from pathlib import Path
 
+import pytest
 from alembic.config import Config
 from sqlalchemy import inspect
 
 from alembic import command
 from app.core.db import create_db_engine
+
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
 
 EXPECTED_TABLES = {
     "users",

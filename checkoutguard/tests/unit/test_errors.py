@@ -1,8 +1,15 @@
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app.core.errors import AppError, register_error_handlers
+
+pytestmark = [
+    pytest.mark.severity("major"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
 
 
 class Payload(BaseModel):

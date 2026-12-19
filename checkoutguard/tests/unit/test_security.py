@@ -1,3 +1,5 @@
+import pytest
+
 from app.core.security import (
     constant_time_equals,
     generate_opaque_token,
@@ -5,6 +7,12 @@ from app.core.security import (
     hash_token,
     verify_password,
 )
+
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("security"),
+    pytest.mark.flow("auth"),
+]
 
 
 def test_password_hash_and_verify() -> None:

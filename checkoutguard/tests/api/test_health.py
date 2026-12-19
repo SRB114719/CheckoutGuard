@@ -1,7 +1,14 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
 
 
 def test_health_returns_ok_when_database_is_reachable(client):

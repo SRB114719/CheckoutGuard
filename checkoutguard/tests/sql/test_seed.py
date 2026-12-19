@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
 from alembic.config import Config
 from sqlalchemy import func, select
 
@@ -13,6 +14,12 @@ from app.seed.demo_data import DEMO_CATEGORIES, DEMO_COUPONS, DEMO_PRODUCTS, see
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+
+pytestmark = [
+    pytest.mark.severity("major"),
+    pytest.mark.area("catalogue"),
+    pytest.mark.flow("foundation"),
+]
 
 
 def test_seed_demo_data_is_idempotent_and_records_restock_ledger(tmp_path: Path) -> None:

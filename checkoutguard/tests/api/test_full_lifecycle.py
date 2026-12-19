@@ -14,6 +14,12 @@ from app.models import CouponRedemption, IdempotencyKey
 from app.models.identity import Session as AuthSession
 from app.seed.demo_data import DEFAULT_DEMO_PASSWORD, DEMO_PRODUCTS, seed_demo_data
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("orders"),
+    pytest.mark.flow("checkout"),
+]
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 START_TIME = datetime(2026, 12, 18, 19, 0, tzinfo=UTC)
 

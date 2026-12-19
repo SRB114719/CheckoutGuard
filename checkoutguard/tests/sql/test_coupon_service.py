@@ -23,6 +23,12 @@ from app.services.coupon_service import (
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
 
+pytestmark = [
+    pytest.mark.severity("critical"),
+    pytest.mark.area("coupons"),
+    pytest.mark.flow("checkout"),
+]
+
 
 @pytest.fixture
 def coupon_db(tmp_path: Path):

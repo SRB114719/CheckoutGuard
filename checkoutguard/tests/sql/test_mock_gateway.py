@@ -13,6 +13,12 @@ from app.payments import GatewayTimeoutError, MockPaymentGateway
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 18, 12, 30, tzinfo=UTC)
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("payment"),
+    pytest.mark.flow("checkout"),
+]
+
 
 @pytest.fixture
 def gw_db(tmp_path: Path):

@@ -14,6 +14,12 @@ from app.models import Coupon, Inventory, Product, Refund
 from app.seed.demo_data import DEFAULT_DEMO_PASSWORD, seed_demo_data
 from app.services.inventory_service import get_on_hand_ledger_sum
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("payment"),
+    pytest.mark.flow("refund"),
+]
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 START_TIME = datetime(2026, 12, 18, 16, 0, tzinfo=UTC)
 

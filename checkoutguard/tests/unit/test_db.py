@@ -4,6 +4,12 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.db import create_db_engine, create_session_factory
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
+
 
 @pytest.fixture
 def engine(tmp_path):

@@ -2,8 +2,16 @@
 
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PROJECT_ROOT = REPO_ROOT / "checkoutguard"
+
+pytestmark = [
+    pytest.mark.severity("minor"),
+    pytest.mark.area("system"),
+    pytest.mark.flow("foundation"),
+]
 
 
 def test_private_answer_key_is_git_ignored():

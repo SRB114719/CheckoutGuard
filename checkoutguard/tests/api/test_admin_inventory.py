@@ -14,6 +14,12 @@ from app.models import Product
 from app.seed.demo_data import DEFAULT_DEMO_PASSWORD, seed_demo_data
 from app.services.inventory_service import get_on_hand_ledger_sum, reserve_stock
 
+pytestmark = [
+    pytest.mark.severity("critical"),
+    pytest.mark.area("inventory"),
+    pytest.mark.flow("admin"),
+]
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 START_TIME = datetime(2026, 12, 17, 14, 0, tzinfo=UTC)
 

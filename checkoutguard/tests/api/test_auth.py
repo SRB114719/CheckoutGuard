@@ -13,6 +13,12 @@ from app.core.security import hash_token
 from app.main import create_app
 from app.models.identity import Session as AuthSession
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("auth"),
+    pytest.mark.flow("auth"),
+]
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 START_TIME = datetime(2026, 12, 17, 10, 0, tzinfo=UTC)
 

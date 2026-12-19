@@ -17,8 +17,8 @@ Seeded faults measure whether the tests actually catch bugs.
 |---|---|---|
 | M1 | Project foundation and Git setup | Done (commit `41ca6b6`) |
 | M2 | Database design and e-commerce backend | Done (M2.1 `6b2e8a5` .. M2.11 `0b4aaba`) |
-| M3 | E-commerce storefront | **In progress** (planning) |
-| M4 | Unit, API, integration and database testing | Planned |
+| M3 | E-commerce storefront | Done (commit `66916d0`) |
+| M4 | Unit, API, integration and database testing | **In progress** (planning) |
 | M5 | Playwright end-to-end testing | Planned |
 | M6 | Fault injection | Planned |
 | M7 | Release-readiness and risk engine | Planned |
@@ -53,14 +53,15 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M2.10: Admin management API (categories, product PATCH with `model_fields_set`, coupons CRUD with UTC validation, order filtering, stock ledger endpoint), seeded demo coupons (`DEMO10`, `FLAT500`), and 2 new API tests + seed test update (119 total) — committed at `17a220a`
 - [x] M2.11: Backend hardening (`POST /api/v1/admin/maintenance/purge-expired` with UTC-aware cutoffs and unsettled-idempotency guardrail, HTTP error code mapping, `alembic.ini` `path_separator = os`, obsolete `.gitkeep` cleanup), full-lifecycle `/api/v1` E2E + invariant suite (121 total tests), and M2 closeout docs (`README.md`, `docs/architecture.md`, `PROGRESS.md`) — committed at `0b4aaba`
 - [x] Connected GitHub remote `origin` (`https://github.com/SRB114719/CheckoutGuard.git`) and pushed M2 commits to `main`
+- [x] M3: Server-rendered Jinja2 storefront (`app/web/`, 10 templates with stable `data-testid` attributes, `styles.css`, `storefront.js` with `textContent`-only DOM updates, CSRF header forwarding, `Idempotency-Key` on checkout & cancel, safe `?next=` validation, `Decimal`-based `₹X,XXX.XX` formatting), and 5 unit/API tests (126 total) — committed at `66916d0`
 
 ### Ongoing
-- M3: E-commerce storefront (server-rendered Jinja2 UI)
+- M4: Unit, API, integration and database testing
 
 ### Pending
-- [ ] M3: E-commerce storefront (server-rendered Jinja2 UI)
+- [ ] M4: Unit, API, integration and database testing
 - [ ] Add the `.private/` answer key during M6 (local only)
-- [ ] M4 to M10 as per the roadmap
+- [ ] M5 to M10 as per the roadmap
 
 ## Test Results and Verification
 
@@ -80,10 +81,13 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-18 | M2.11 lint | `ruff check .` | Passed (exit 0) |
 | 2026-12-18 | M2.11 formatting | `ruff format --check .` | Passed, 83 files (exit 0) |
 | 2026-12-18 | M2.11 tests | `pytest` | 121 passed, 1 warning (exit 0) |
+| 2026-12-18 | M3 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-18 | M3 formatting | `ruff format --check .` | Passed, 88 files (exit 0) |
+| 2026-12-18 | M3 tests | `pytest` | 126 passed, 1 warning (exit 0) |
 
 **Not yet verified**
 - Local Python is 3.13 and CI is configured for 3.12 (check GitHub Actions run status on `origin/main`).
-- Storefront UI (M3), Playwright E2E tests (M5), seeded faults (M6), and Release Readiness Engine (M7–M9) are not yet implemented; there is no coverage measurement, detection-rate, or flakiness data yet.
+- Playwright E2E tests (M5), seeded faults (M6), and Release Readiness Engine (M7–M9) are not yet implemented; there is no coverage measurement, detection-rate, or flakiness data yet.
 - PostgreSQL is not yet tested; all M2 tests run on SQLite with PostgreSQL-compatible types, constraints, and partial unique indexes.
 - pytest reports 1 warning (down from 41 after adding `path_separator = os` in `alembic.ini`): Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
 

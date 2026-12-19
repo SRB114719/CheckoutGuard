@@ -1,0 +1,1 @@
+"""CheckoutGuard test suite package."""

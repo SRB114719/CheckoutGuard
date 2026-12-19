@@ -24,6 +24,12 @@ from app.services.inventory_service import (
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 17, 13, 0, tzinfo=UTC)
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("inventory"),
+    pytest.mark.flow("checkout"),
+]
+
 
 @pytest.fixture
 def inv_db(tmp_path: Path):

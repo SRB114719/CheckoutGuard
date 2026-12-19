@@ -4,6 +4,12 @@ import pytest
 
 from app.core.money import apply_basis_points, decimal_to_minor, minor_to_decimal
 
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("pricing"),
+    pytest.mark.flow("checkout"),
+]
+
 
 class TestMinorToDecimal:
     @pytest.mark.parametrize(

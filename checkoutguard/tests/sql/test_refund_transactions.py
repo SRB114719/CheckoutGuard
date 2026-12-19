@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
 from alembic.config import Config
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
@@ -26,6 +27,12 @@ from app.services.refund_service import cancel_order, reconcile_order, refund_or
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 NOW = datetime(2026, 12, 18, 17, 0, tzinfo=UTC)
+
+pytestmark = [
+    pytest.mark.severity("blocker"),
+    pytest.mark.area("payment"),
+    pytest.mark.flow("refund"),
+]
 
 SHIPPING = ShippingAddressRequest(
     full_name="Test Buyer",
