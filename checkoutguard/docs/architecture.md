@@ -1,6 +1,6 @@
 # CheckoutGuard Architecture
 
-Status: M1–M5 (foundation, backend, Jinja2 storefront, unit/API/SQL suites, and Playwright E2E UI tests) are implemented; M6 zero-touch fault-matrix tooling is in progress and M7–M10 remain planned.
+Status: M1–M6 (foundation, backend, Jinja2 storefront, unit/API/SQL suites, Playwright E2E UI tests, and zero-touch fault-matrix tooling) are implemented; M7 Release Readiness Engine (`readiness/` + `reporting/`) is in progress and M8–M10 remain planned.
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
   ING --> H[("History DB")]
   H --> FL["Flaky detector"]
   H --> CMP["Run comparison"]
-  H --> SC["Risk scorer + policy.yaml"]
+  H --> SC["Risk scorer + policy.toml"]
   FL --> DEC["Decision engine"]
   SC --> DEC
   DEC --> DASH["Static HTML dashboard"]
@@ -42,8 +42,8 @@ flowchart LR
 checkoutguard/
   app/         shop: api, core, models, payments, schemas, seed, services, static, templates, web
   tests/       unit, api, sql, ui, factories
-  readiness/   engine: ingest, store, scoring, flaky, decision, compare, bugs, config/policy.yaml
-  reporting/   static dashboard generator and templates
+  readiness/   engine: ingest, store, scoring, flaky, compare, decision, engine, config/policy.toml
+  reporting/   JSON/Markdown readiness exporters and static dashboard templates
   tools/       fault matrix (public, ID-only); answer key join (local only)
   tests_readiness/  unit tests for the engine and tools
   docs/        architecture, test strategy, ADRs, bugs, images
@@ -61,8 +61,8 @@ Empty folders hold a `.gitkeep` placeholder that is removed when real files arri
 | M3 | E-commerce storefront | Done |
 | M4 | Unit, API, integration and database testing | Done |
 | M5 | Playwright end-to-end testing | Done |
-| M6 | Fault injection | In progress |
-| M7 | Release-readiness and risk engine | Planned |
+| M6 | Fault injection | Done |
+| M7 | Release-readiness and risk engine | In progress |
 | M8 | QA dashboard | Planned |
 | M9 | CI and automated fault-matrix workflows | Planned |
 | M10 | Documentation, final review and deployment | Planned |

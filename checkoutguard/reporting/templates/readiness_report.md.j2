@@ -1,0 +1,95 @@
+# CheckoutGuard Release Readiness Report
+
+- **Verdict**: `{{ report.verdict }}`
+- **Readiness Score**: `{{ "%.2f"|format(report.readiness_score) }} / 100.00`
+- **Run ID**: `{{ report.run_id }}`
+- **Generated (UTC)**: `{{ report.generated_at_utc }}`
+- **Summary**: {{ report.summary }}
+
+## 1. Test Execution Summary
+
+| Metric | Count |
+|---|---:|
+| Total Tests | {{ report.total_tests }} |
+| Passed | {{ report.passed_tests }} |
+| Failed | {{ report.failed_tests }} |
+| Errored | {{ report.errored_tests }} |
+| Skipped | {{ report.skipped_tests }} |
+
+- **Present Suites**: {{ report.present_suites | join(", ") if report.present_suites else "none" }}
+- **Missing Required Suites**: {{ report.missing_suites | join(", ") if report.missing_suites else "none" }}
+
+## 2. Policy Gates
+
+| Gate ID | Gate | Status | Rationale |
+|---|---|---|---|
+{% for gate in report.gates -%}
+| `{{ gate.gate_id }}` | {{ gate.title | md_cell }} | `{{ gate.status | upper }}` | {{ gate.rationale | md_cell }} |
+{% endfor %}
+
+{% if report.score_breakdown.by_suite -%}
+## 3. Suite & Risk Breakdown
+
+### By Suite
+
+| Suite | Total | Passed | Failed | Errored | Skipped | Blocker Fail | Critical Fail | Penalty |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+{% for b in report.score_breakdown.by_suite -%}
+| `{{ b.name }}` | {{ b.total }} | {{ b.passed }} | {{ b.failed }} | {{ b.errored }} | {{ b.skipped }} | {{ b.blocker_failures }} | {{ b.critical_failures }} | {{ "%.2f"|format(b.risk_penalty) }} |
+{% endfor %}
+
+### By Area
+
+| Area | Total | Passed | Failed | Skipped | Penalty |
+|---|---:|---:|---:|---:|---:|
+{% for b in report.score_breakdown.by_area -%}
+| `{{ b.name }}` | {{ b.total }} | {{ b.passed }} | {{ b.failed }} | {{ b.skipped }} | {{ "%.2f"|format(b.risk_penalty) }} |
+{% endfor %}
+
+### By Flow
+
+| Flow | Total | Passed | Failed | Skipped | Penalty |
+|---|---:|---:|---:|---:|---:|
+{% for b in report.score_breakdown.by_flow -%}
+| `{{ b.name }}` | {{ b.total }} | {{ b.passed }} | {{ b.failed }} | {{ b.skipped }} | {{ "%.2f"|format(b.risk_penalty) }} |
+{% endfor %}
+{% endif -%}
+
+## 4. Seeded Fault Matrix (Opaque IDs Only)
+
+{% if report.fault_matrix -%}
+- **Detection Rate**: `{{ "%.2f"|format(report.fault_matrix.detection_rate * 100.0) }}%` (`{{ report.fault_matrix.caught_count }}/{{ report.fault_matrix.total_faults }}` caught)
+- **Escaped / Unrelated / Unverified**: `{{ report.fault_matrix.escaped_count }}` / `{{ report.fault_matrix.unrelated_failure_count }}` / `{{ report.fault_matrix.unverified_baseline_count }}`
+- **Production `app/` Unmodified**: `{{ report.fault_matrix.app_tree_unmodified }}`
+
+| Fault ID | Classification | Baseline Verified | Caught By Count |
+|---|---|---|---:|
+{% for entry in report.fault_matrix.results -%}
+| `{{ entry.fault_id }}` | `{{ entry.classification }}` | `{{ entry.baseline_verified }}` | {{ entry.caught_by | length }} |
+{% endfor %}
+{% else -%}
+_No fault-matrix summary supplied for this run._
+{% endif %}
+
+## 5. Historical Stability & Run Comparison
+
+- **Window Runs Inspected**: `{{ report.flaky_summary.window_runs_inspected }}`
+- **Genuine Flaky Tests**: `{{ report.flaky_summary.genuine_flaky_tests | length }}`
+- **Isolated `flaky_demo` Tests (excluded from reliability gates)**: `{{ report.flaky_summary.demo_flaky_tests | length }}`
+
+{% if report.flaky_summary.genuine_flaky_tests -%}
+| Flaky Test | Severity | Flips | Window Outcomes |
+|---|---|---:|---|
+{% for f in report.flaky_summary.genuine_flaky_tests -%}
+| `{{ f.nodeid | md_cell }}` | `{{ f.severity or "unknown" }}` | {{ f.flip_count }} | `{{ f.window_outcomes | join(" -> ") }}` |
+{% endfor %}
+{% endif -%}
+
+{% if report.comparison -%}
+- **Compared Against Run**: `{{ report.comparison.previous_run_id }}` (`{{ report.comparison.previous_verdict }}`, score `{{ "%.2f"|format(report.comparison.previous_score) }}`)
+- **Score Delta**: `{{ "%+.2f"|format(report.comparison.score_delta) }}`
+- **New Failures**: {{ report.comparison.new_failures | join(", ") if report.comparison.new_failures else "none" }}
+- **Fixed Tests**: {{ report.comparison.fixed_tests | join(", ") if report.comparison.fixed_tests else "none" }}
+{% else -%}
+_No prior historical run available for comparison._
+{% endif %}

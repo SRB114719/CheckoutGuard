@@ -55,6 +55,10 @@ M7's `readiness/ingest` module reads these properties directly to weight failure
   2. At least one linked test had an actual **`failed`** (`<failure>`) outcome (never `skipped` or `error`) matching `expected_failure_substrings`, with zero pytest collection/setup `<error>` outcomes.
 - Human-readable fault descriptions live exclusively in git-ignored `.private/fault_answer_key.json` and can be joined locally via `python -m tools.join_answer_key`.
 
+## 3c. Release Readiness & Risk Engine (`checkoutguard/readiness/` & `reporting/`)
+
+- `python -m readiness.engine` ingests one or more JUnit XML files (`unit`, `api`, `sql`, `ui`), validates `<properties>` against `readiness/config/policy.toml`, ingests optional M6 `fault_matrix_summary.json` (stripping any non-public / `.private/` fields so reports stay strictly opaque `FT-01`..`FT-08`), persists run history in SQLite (`readiness/store.py` with deterministic `replace` / `error` duplicate `run_id` policies), separates `flaky_demo` tests from genuine rolling-window flakiness (`readiness/flaky.py`), compares against the previous run (`readiness/compare.py`), scores risk (`0.00`–`100.00`), and evaluates 8 policy gates (`G1`–`G8`) to emit **`GO`**, **`GO_WITH_RISKS`**, or **`NO_GO`** alongside deterministic JSON and Markdown artifacts (`reporting/exporters.py`).
+
 ## 4. Core SQL & Domain Invariants Verified
 
 1. **Money & Totals**: All monetary columns are integer INR paise (`Decimal` + `ROUND_HALF_UP`, floats rejected), and every order satisfies `total_minor = subtotal_minor - discount_minor + tax_minor + shipping_minor`.

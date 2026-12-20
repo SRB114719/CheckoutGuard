@@ -1,6 +1,6 @@
 # Portfolio Progress Tracker
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 ## Project: CheckoutGuard (Quality Analyst track)
 
@@ -20,8 +20,8 @@ Seeded faults measure whether the tests actually catch bugs.
 | M3 | E-commerce storefront | Done (commit `66916d0`) |
 | M4 | Unit, API, integration and database testing | Done (commit `26ff6f2`) |
 | M5 | Playwright end-to-end testing | Done (commit `39e0f21`) |
-| M6 | Fault injection | **In progress** (planning) |
-| M7 | Release-readiness and risk engine | Planned |
+| M6 | Fault injection | Done (commit `4d495f9`) |
+| M7 | Release-readiness and risk engine | **In progress** (planning) |
 | M8 | QA dashboard | Planned |
 | M9 | CI and automated fault-matrix workflows | Planned |
 | M10 | Documentation, final review and deployment | Planned |
@@ -56,13 +56,12 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M3: Server-rendered Jinja2 storefront (`app/web/`, 10 templates with stable `data-testid` attributes, `styles.css`, `storefront.js` with `textContent`-only DOM updates, CSRF header forwarding, `Idempotency-Key` on checkout & cancel, safe `?next=` validation, `Decimal`-based `₹X,XXX.XX` formatting), and 5 unit/API tests (126 total) — committed at `66916d0`
 - [x] M4: Risk-metadata taxonomy (`severity` / `area` / `flow`) across all suites with JUnit XML `<properties>` export, deterministic test factories (`tests/factories/`), pricing/coupon boundary suite, dynamic FastAPI security/RBAC/CSRF route matrix, storefront `data-testid`/INR/XSS contract suite, deterministic two-session contention & 18-table SQL invariant audit, and `docs/test_strategy.md` (152 total tests) — committed at `26ff6f2`
 - [x] M5: Headless Chromium Playwright E2E UI test suite (`tests/ui/`, in-process Uvicorn `live_server` with `FixedClock` & `MockPaymentGateway`, `pageerror` + `console.error` guards, 6 E2E tests covering browse/filter/search, auth/open-redirect, cart/coupon preview, happy-path checkout, 402 `Idempotency-Key` rotation retry, 504 timeout recovery, cancel, admin refund/ledger, and cross-user isolation; 158 total tests) and CI Chromium install step — committed at `39e0f21`
+- [x] M6: Zero-touch isolated temp-overlay fault matrix (`tools/`), opaque `FT-01`..`FT-08` catalog (`caught=8/8`, `100.00%`, `app_tree_unmodified=True`), local git-ignored `.private/fault_answer_key.json` + joiner, and 4 readiness tests (162 total tests) — committed at `4d495f9`
 
 ### Ongoing
-- M6: Fault injection, isolated temp-overlay matrix runner, and local `.private/` answer key
+- M7: Release-readiness and risk engine (`readiness/`, `reporting/`, and `tests_readiness/`)
 
 ### Pending
-- [ ] M6: Fault injection and fault-detection matrix runner
-- [ ] Add the `.private/` answer key during M6 (local only)
 - [ ] M7 to M10 as per the roadmap
 
 ## Test Results and Verification
@@ -92,10 +91,14 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-19 | M5 lint | `ruff check .` | Passed (exit 0) |
 | 2026-12-19 | M5 formatting | `ruff format --check .` | Passed, 101 files (exit 0) |
 | 2026-12-19 | M5 tests (incl. Playwright UI) | `pytest` | 158 passed, 1 warning (exit 0) |
+| 2026-12-19 | M6 fault matrix | `python -m tools.fault_matrix` | `caught=8/8` (`100.00%`, `app_tree_unmodified=True`, exit 0) |
+| 2026-12-19 | M6 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-19 | M6 formatting | `ruff format --check .` | Passed, 107 files (exit 0) |
+| 2026-12-19 | M6 tests (incl. UI & readiness) | `pytest` | 162 passed, 1 warning (exit 0) |
 
 **Not yet verified**
 - Local Python is 3.13 and CI is configured for 3.12 (check GitHub Actions run status on `origin/main`).
-- Seeded faults (M6) and Release Readiness Engine (M7–M9) are not yet implemented; there is no coverage measurement, detection-rate, or flakiness data yet.
+- Release Readiness Engine, QA dashboard, and CI workflows (M7–M9) are not yet implemented; there is no coverage measurement, historical flakiness tracking, or automated release-verdict artifact yet.
 - PostgreSQL is not yet tested; all M2 tests run on SQLite with PostgreSQL-compatible types, constraints, and partial unique indexes.
 - pytest reports 1 warning (down from 41 after adding `path_separator = os` in `alembic.ini`): Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
 

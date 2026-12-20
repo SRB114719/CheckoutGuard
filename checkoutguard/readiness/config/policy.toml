@@ -1,0 +1,53 @@
+# CheckoutGuard Release Readiness Engine declarative policy (M7).
+schema_version = 1
+
+[taxonomy]
+required_suites = ["unit", "api", "sql", "ui"]
+allowed_suites = ["unit", "api", "sql", "ui"]
+allowed_severities = ["blocker", "critical", "major", "minor"]
+allowed_areas = [
+  "system",
+  "security",
+  "auth",
+  "catalogue",
+  "inventory",
+  "cart",
+  "coupons",
+  "pricing",
+  "payment",
+  "orders",
+  "storefront",
+]
+allowed_flows = [
+  "foundation",
+  "browse",
+  "auth",
+  "cart",
+  "checkout",
+  "cancel",
+  "refund",
+  "reconcile",
+  "admin",
+]
+
+[weights]
+blocker_failure = 40.0
+critical_failure = 25.0
+major_failure = 10.0
+minor_failure = 3.0
+test_error = 50.0
+skipped_test = 2.0
+missing_metadata = 15.0
+genuine_flaky_test = 5.0
+escaped_fault = 30.0
+
+[thresholds]
+go_min_score = 90.0
+warn_min_score = 75.0
+min_fault_detection_rate = 1.0
+max_major_failures_for_warn = 1
+max_minor_failures_for_warn = 2
+max_skipped_tests_for_warn = 5
+max_flaky_tests_for_warn = 2
+flaky_window_runs = 10
+max_score_drop_for_go = 0.0
