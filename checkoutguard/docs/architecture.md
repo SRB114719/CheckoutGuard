@@ -1,6 +1,6 @@
 # CheckoutGuard Architecture
 
-Status: M1–M7 (foundation, backend, Jinja2 storefront, unit/API/SQL suites, Playwright E2E UI tests, zero-touch fault-matrix tooling, and the Release Readiness Engine) are implemented; M8 Static HTML QA Dashboard (`reporting/dashboard.py` + `reporting/trends.py`) is in progress and M9–M10 remain planned.
+Status: M1–M8 (foundation, backend, Jinja2 storefront, unit/API/SQL suites, Playwright E2E UI tests, zero-touch fault-matrix tooling, Release Readiness Engine, and Static HTML QA Dashboard) are implemented; M9 GitHub Actions CI & automated fault-matrix workflows are in progress and M10 remains planned.
 
 ```mermaid
 flowchart LR
@@ -63,6 +63,6 @@ Empty folders hold a `.gitkeep` placeholder that is removed when real files arri
 | M5 | Playwright end-to-end testing | Done |
 | M6 | Fault injection | Done |
 | M7 | Release-readiness and risk engine | Done |
-| M8 | QA dashboard | In progress |
-| M9 | CI and automated fault-matrix workflows | Planned |
+| M8 | QA dashboard | Done |
+| M9 | CI and automated fault-matrix workflows | In progress |
 | M10 | Documentation, final review and deployment | Planned |

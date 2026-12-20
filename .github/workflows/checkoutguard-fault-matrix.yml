@@ -1,0 +1,127 @@
+name: CheckoutGuard Deep Fault Matrix
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      full_suite:
+        description: "Run entire 158-test suite (including Playwright Chromium UI) per fault"
+        required: false
+        default: true
+        type: boolean
+      fault_id:
+        description: "Optional single opaque fault ID (FT-01..FT-08); leave empty for all"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: checkoutguard
+
+jobs:
+  deep-fault-matrix:
+    name: Deep Seeded Fault Matrix Audit (Opaque IDs Only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: checkoutguard/pyproject.toml
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Verify .private answer key is absent in CI
+        run: test ! -e ../.private
+
+      - name: Install Playwright Chromium (when full_suite is enabled)
+        if: github.event_name == 'schedule' || inputs.full_suite == true
+        run: python -m playwright install --with-deps chromium
+
+      - name: Execute isolated temp-overlay fault matrix
+        id: matrix
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_FULL_SUITE: ${{ inputs.full_suite }}
+          INPUT_FAULT_ID: ${{ inputs.fault_id }}
+        run: |
+          ARGS=(--reports-dir reports/fault_matrix)
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$INPUT_FULL_SUITE" = "true" ]; then
+            ARGS+=(--full-suite)
+          fi
+
+          TRIMMED_ID="$(printf '%s' "$INPUT_FAULT_ID" | tr -d '[:space:]')"
+          if [ -n "$TRIMMED_ID" ]; then
+            if [[ ! "$TRIMMED_ID" =~ ^FT-0[1-8]$ ]]; then
+              echo "::error::Invalid fault_id input '${TRIMMED_ID}' (expected opaque FT-01..FT-08)."
+              exit 1
+            fi
+            ARGS+=(--fault "$TRIMMED_ID")
+          fi
+
+          MATRIX_RC=0
+          python -m tools.fault_matrix "${ARGS[@]}" || MATRIX_RC=$?
+          echo "matrix_rc=${MATRIX_RC}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify checkoutguard/app remained unmodified & summary stays opaque
+        if: always()
+        run: |
+          git diff --exit-code -- app/
+          if [ -f reports/fault_matrix/fault_matrix_summary.json ]; then
+            python -c '
+          import json
+          from pathlib import Path
+          raw = Path("reports/fault_matrix/fault_matrix_summary.json").read_text(encoding="utf-8")
+          assert "private_metadata" not in raw
+          assert "answer_key_loaded" not in raw
+          data = json.loads(raw)
+          assert data["app_tree_unmodified"] is True
+          lines = [
+              "## CheckoutGuard Deep Fault Matrix Summary",
+              "",
+              f"- **Detection Rate**: `{data[\"detection_rate\"] * 100.0:.2f}%` "
+              f"(`{data[\"caught_count\"]}/{data[\"total_faults\"]}` caught)",
+              f"- **App Tree Unmodified**: `{data[\"app_tree_unmodified\"]}`",
+              "",
+              "| Opaque Fault ID | Classification | Baseline Verified | Caught By Count |",
+              "|---|---|---|---:|",
+          ]
+          for item in data["results"]:
+              lines.append(
+                  f"| `{item[\"fault_id\"]}` | `{item[\"classification\"]}` | "
+                  f"`{item[\"baseline_verified\"]}` | {len(item.get(\"caught_by\", []))} |"
+              )
+          Path("reports/fault_matrix/step_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          '
+            cat reports/fault_matrix/step_summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload deep fault-matrix artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkoutguard-deep-fault-matrix
+          path: |
+            checkoutguard/reports/fault_matrix/fault_matrix_summary.json
+            checkoutguard/reports/fault_matrix/baseline/junit.xml
+            checkoutguard/reports/fault_matrix/FT-*/junit.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Enforce fault-matrix detection gate
+        if: always()
+        env:
+          MATRIX_RC: ${{ steps.matrix.outputs.matrix_rc }}
+        run: |
+          if [ "${MATRIX_RC:-1}" != "0" ]; then
+            echo "::error::Seeded fault matrix failed to catch all selected opaque faults."
+            exit 1
+          fi

@@ -22,8 +22,8 @@ Seeded faults measure whether the tests actually catch bugs.
 | M5 | Playwright end-to-end testing | Done (commit `39e0f21`) |
 | M6 | Fault injection | Done (commit `4d495f9`) |
 | M7 | Release-readiness and risk engine | Done (commit `bd4c6c2`) |
-| M8 | QA dashboard | **In progress** (planning) |
-| M9 | CI and automated fault-matrix workflows | Planned |
+| M8 | QA dashboard | Done (commit `9d05daf`) |
+| M9 | CI and automated fault-matrix workflows | **In progress** (planning) |
 | M10 | Documentation, final review and deployment | Planned |
 
 ## Tasks
@@ -58,12 +58,13 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M5: Headless Chromium Playwright E2E UI test suite (`tests/ui/`, in-process Uvicorn `live_server` with `FixedClock` & `MockPaymentGateway`, `pageerror` + `console.error` guards, 6 E2E tests covering browse/filter/search, auth/open-redirect, cart/coupon preview, happy-path checkout, 402 `Idempotency-Key` rotation retry, 504 timeout recovery, cancel, admin refund/ledger, and cross-user isolation; 158 total tests) and CI Chromium install step — committed at `39e0f21`
 - [x] M6: Zero-touch isolated temp-overlay fault matrix (`tools/`), opaque `FT-01`..`FT-08` catalog (`caught=8/8`, `100.00%`, `app_tree_unmodified=True`), local git-ignored `.private/fault_answer_key.json` + joiner, and 4 readiness tests (162 total tests) — committed at `4d495f9`
 - [x] M7: Release Readiness & Risk Engine (`readiness/` & `reporting/`: `policy.toml`, single/multi-suite JUnit XML `<properties>` + opaque fault-matrix ingestion, SQLite run-history store with `replace`/`error` duplicate `run_id` policies, `flaky_demo`-isolated rolling flaky detector, run-over-run comparison, 8-gate `GO` / `GO_WITH_RISKS` / `NO_GO` evaluator, `python -m readiness.engine` CLI, deterministic JSON/Markdown exporters, and 8 new readiness tests — 170 total tests) — committed at `bd4c6c2`
+- [x] M8: Static HTML QA dashboard & trend aggregator (`reporting/trends.py`, `reporting/dashboard.py`, `dashboard.html.j2` with HTML/SVG `autoescape=True` and inline SVG charts, `ReadinessReport.failing_tests` + Markdown diagnostic table, `python -m reporting.dashboard` CLI, `--html-out` on `readiness.engine`, and 3 new dashboard/trend tests — 173 total tests) — committed at `9d05daf`
 
 ### Ongoing
-- M8: Static HTML QA dashboard, historical trend/chart aggregation, JSON/Markdown polish, and `python -m reporting.dashboard` CLI
+- M9: GitHub Actions CI & automated fault-matrix / release-readiness workflows (`.github/workflows/`)
 
 ### Pending
-- [ ] M8 to M10 as per the roadmap
+- [ ] M9 to M10 as per the roadmap
 
 ## Test Results and Verification
 
@@ -99,10 +100,13 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-20 | M7 lint | `ruff check .` | Passed (exit 0) |
 | 2026-12-20 | M7 formatting | `ruff format --check .` | Passed, 122 files (exit 0) |
 | 2026-12-20 | M7 tests (incl. UI & readiness) | `pytest` | 170 passed, 1 warning (exit 0) |
+| 2026-12-20 | M8 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-20 | M8 formatting | `ruff format --check .` | Passed, 125 files (exit 0) |
+| 2026-12-20 | M8 tests (incl. UI & readiness) | `pytest` | 173 passed, 1 warning (exit 0) |
 
 **Not yet verified**
 - Local Python is 3.13 and CI is configured for 3.12 (check GitHub Actions run status on `origin/main`).
-- Static HTML QA dashboard and CI release/fault-matrix workflows (M8–M9) are not yet implemented; there is no published dashboard or automated CI release-verdict workflow artifact yet.
+- CI release-readiness & automated fault-matrix workflows (M9) are not yet implemented; there is no automated CI release-verdict or dashboard workflow artifact yet.
 - PostgreSQL is not yet tested; all M2 tests run on SQLite with PostgreSQL-compatible types, constraints, and partial unique indexes.
 - pytest reports 1 warning (down from 41 after adding `path_separator = os` in `alembic.ini`): Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
 
