@@ -1,6 +1,9 @@
 """Tests for M8 static HTML QA dashboard, history trends, SVG escaping, and opaque hygiene."""
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -334,3 +337,67 @@ def test_svg_and_html_xss_escaping_and_private_metadata_rejection(tmp_path: Path
         )
         == 1
     )
+
+
+def test_reporting_dashboard_and_readiness_engine_fresh_subprocess_imports(
+    tmp_path: Path,
+) -> None:
+    """Regression test: ``python -m reporting.dashboard`` in a fresh interpreter must not cycle."""
+    project_root = Path(__file__).resolve().parents[1]
+    env = os.environ.copy()
+    existing_pp = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = (
+        f"{project_root}{os.pathsep}{existing_pp}" if existing_pp else str(project_root)
+    )
+
+    xml = _write_junit_run(tmp_path / "subproc.xml")
+    fault_json = _write_fault_json(tmp_path / "subproc_fault.json")
+    report_json = tmp_path / "subproc_out" / "readiness_report.json"
+    dash_html = tmp_path / "subproc_out" / "index.html"
+    dash_data = tmp_path / "subproc_out" / "dashboard_data.json"
+
+    engine_proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "readiness.engine",
+            "--junit-xml",
+            str(xml),
+            "--fault-summary",
+            str(fault_json),
+            "--run-id",
+            "subproc-rc1",
+            "--timestamp-utc",
+            "2026-12-20T15:00:00Z",
+            "--json-out",
+            str(report_json),
+        ],
+        cwd=str(project_root),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert engine_proc.returncode == 0, engine_proc.stderr
+
+    dash_proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "reporting.dashboard",
+            "--report-json",
+            str(report_json),
+            "--html-out",
+            str(dash_html),
+            "--data-json-out",
+            str(dash_data),
+        ],
+        cwd=str(project_root),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert dash_proc.returncode == 0, dash_proc.stderr
+    assert dash_html.is_file()
+    assert dash_data.is_file()

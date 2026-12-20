@@ -14,7 +14,6 @@ from readiness.models import FaultMatrixEvidence, IngestedSuiteBundle, Readiness
 from readiness.policy import PolicyConfigError, ReadinessPolicy, load_policy
 from readiness.scoring import compute_score_breakdown
 from readiness.store import ConflictPolicy, DuplicateRunIdError, ReadinessHistoryStore
-from reporting.dashboard import write_dashboard_artifacts
 from reporting.exporters import render_readiness_json, write_readiness_reports
 
 
@@ -112,6 +111,8 @@ def evaluate_release_readiness(
         )
 
     if html_out_path is not None:
+        from reporting.dashboard import write_dashboard_artifacts
+
         write_dashboard_artifacts(
             report,
             history_store=history_store,
