@@ -17,6 +17,7 @@ from typing import Literal
 
 from readiness.models import (
     OPAQUE_FAULT_ID_PATTERN,
+    FaultClassification,
     FaultMatrixEvidence,
     IngestedTestCase,
     ReadinessReport,
@@ -46,6 +47,31 @@ class StoredTestHistoryEntry:
     run_id: str
     outcome: TestOutcome
     flaky_demo: bool
+
+
+@dataclass(frozen=True)
+class StoredRunHistoryRow:
+    run_id: str
+    generated_at_utc: str
+    verdict: ReadinessVerdict
+    readiness_score: float
+    total_tests: int
+    passed_tests: int
+    failed_tests: int
+    errored_tests: int
+    skipped_tests: int
+    genuine_evaluated_tests: int
+    genuine_passed_tests: int
+    fault_detection_rate: float | None
+    app_tree_unmodified: bool | None
+
+
+@dataclass(frozen=True)
+class StoredFaultOutcomeRow:
+    run_id: str
+    fault_id: str
+    classification: FaultClassification
+    baseline_verified: bool
 
 
 _SCHEMA_SQL = """
@@ -348,3 +374,138 @@ class ReadinessHistoryStore:
                 history_map[nodeid] = seq
 
         return len(chronological_run_ids), history_map
+
+    def get_latest_report_json(self) -> str | None:
+        """Return ``report_json`` for the most recent stored run, or ``None`` if empty."""
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT report_json
+                FROM runs
+                ORDER BY generated_at_utc DESC, rowid DESC
+                LIMIT 1
+                """
+            ).fetchone()
+            return str(row["report_json"]) if row is not None else None
+
+    def list_run_history(self, *, limit: int = 20) -> tuple[StoredRunHistoryRow, ...]:
+        """Return up to ``limit`` most recent runs in chronological (oldest -> newest) order."""
+        if limit <= 0:
+            return ()
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT
+                    r.run_id,
+                    r.generated_at_utc,
+                    r.verdict,
+                    r.readiness_score,
+                    r.total_tests,
+                    r.passed_tests,
+                    r.failed_tests,
+                    r.errored_tests,
+                    r.skipped_tests,
+                    r.fault_detection_rate,
+                    r.app_tree_unmodified,
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN t.nodeid IS NOT NULL
+                                 AND t.flaky_demo = 0
+                                 AND t.outcome != 'skipped'
+                                THEN 1
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) AS genuine_evaluated_tests,
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN t.nodeid IS NOT NULL
+                                 AND t.flaky_demo = 0
+                                 AND t.outcome = 'passed'
+                                THEN 1
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) AS genuine_passed_tests
+                FROM runs AS r
+                LEFT JOIN test_outcomes AS t ON t.run_id = r.run_id
+                GROUP BY r.run_id
+                ORDER BY r.generated_at_utc DESC, r.rowid DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+
+        if not rows:
+            return ()
+
+        chronological: list[StoredRunHistoryRow] = []
+        for row in reversed(rows):
+            det_rate = (
+                float(row["fault_detection_rate"])
+                if row["fault_detection_rate"] is not None
+                else None
+            )
+            app_unmod = (
+                bool(int(row["app_tree_unmodified"]))
+                if row["app_tree_unmodified"] is not None
+                else None
+            )
+            chronological.append(
+                StoredRunHistoryRow(
+                    run_id=str(row["run_id"]),
+                    generated_at_utc=str(row["generated_at_utc"]),
+                    verdict=row["verdict"],
+                    readiness_score=float(row["readiness_score"]),
+                    total_tests=int(row["total_tests"]),
+                    passed_tests=int(row["passed_tests"]),
+                    failed_tests=int(row["failed_tests"]),
+                    errored_tests=int(row["errored_tests"]),
+                    skipped_tests=int(row["skipped_tests"]),
+                    genuine_evaluated_tests=int(row["genuine_evaluated_tests"]),
+                    genuine_passed_tests=int(row["genuine_passed_tests"]),
+                    fault_detection_rate=det_rate,
+                    app_tree_unmodified=app_unmod,
+                )
+            )
+        return tuple(chronological)
+
+    def get_fault_history(
+        self,
+        *,
+        run_ids: Sequence[str],
+    ) -> dict[str, dict[str, StoredFaultOutcomeRow]]:
+        """Return ``{fault_id: {run_id: StoredFaultOutcomeRow}}`` for opaque ``FT-XX`` IDs."""
+        if not run_ids:
+            return {}
+
+        placeholders = ",".join("?" for _ in run_ids)
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT run_id, fault_id, classification, baseline_verified
+                FROM fault_outcomes
+                WHERE run_id IN ({placeholders})
+                ORDER BY fault_id ASC
+                """,
+                list(run_ids),
+            ).fetchall()
+
+        matrix: dict[str, dict[str, StoredFaultOutcomeRow]] = {}
+        for row in rows:
+            fid = str(row["fault_id"])
+            if not OPAQUE_FAULT_ID_PATTERN.match(fid):
+                raise ValueError(f"Non-opaque fault_id stored in fault_outcomes: {fid!r}")
+            rid = str(row["run_id"])
+            matrix.setdefault(fid, {})[rid] = StoredFaultOutcomeRow(
+                run_id=rid,
+                fault_id=fid,
+                classification=row["classification"],
+                baseline_verified=bool(int(row["baseline_verified"])),
+            )
+        return matrix

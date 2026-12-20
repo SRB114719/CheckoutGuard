@@ -27,6 +27,16 @@
 | `{{ gate.gate_id }}` | {{ gate.title | md_cell }} | `{{ gate.status | upper }}` | {{ gate.rationale | md_cell }} |
 {% endfor %}
 
+{% if report.failing_tests -%}
+## 2b. Failing & Errored Tests
+
+| Test | Outcome | Suite | Severity | Area / Flow | Diagnostic |
+|---|---|---|---|---|---|
+{% for ft in report.failing_tests -%}
+| `{{ ft.nodeid | md_cell }}` | `{{ ft.outcome }}` | `{{ ft.suite or "unknown" }}` | `{{ ft.severity or "unknown" }}` | `{{ (ft.area or "?") ~ "/" ~ (ft.flow or "?") }}` | {{ (ft.failure_message or "—") | md_cell }} |
+{% endfor %}
+{% endif -%}
+
 {% if report.score_breakdown.by_suite -%}
 ## 3. Suite & Risk Breakdown
 

@@ -14,6 +14,7 @@ from readiness.models import FaultMatrixEvidence, IngestedSuiteBundle, Readiness
 from readiness.policy import PolicyConfigError, ReadinessPolicy, load_policy
 from readiness.scoring import compute_score_breakdown
 from readiness.store import ConflictPolicy, DuplicateRunIdError, ReadinessHistoryStore
+from reporting.dashboard import write_dashboard_artifacts
 from reporting.exporters import render_readiness_json, write_readiness_reports
 
 
@@ -45,6 +46,7 @@ def evaluate_release_readiness(
     require_fault_matrix: bool = False,
     json_out_path: Path | None = None,
     md_out_path: Path | None = None,
+    html_out_path: Path | None = None,
 ) -> ReadinessReport:
     """Ingest JUnit XML + fault matrix, score risk, evaluate gates, and persist outputs."""
     active_policy = policy if policy is not None else load_policy(policy_path)
@@ -107,6 +109,13 @@ def evaluate_release_readiness(
             report,
             json_out_path=json_out_path,
             md_out_path=md_out_path,
+        )
+
+    if html_out_path is not None:
+        write_dashboard_artifacts(
+            report,
+            history_store=history_store,
+            html_out_path=html_out_path,
         )
 
     return report
@@ -188,6 +197,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional output path for readiness_report.md.",
     )
+    parser.add_argument(
+        "--html-out",
+        type=Path,
+        default=None,
+        help="Optional output path for static HTML QA dashboard (index.html).",
+    )
     return parser
 
 
@@ -207,6 +222,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             require_fault_matrix=args.require_fault_matrix,
             json_out_path=args.json_out,
             md_out_path=args.md_out,
+            html_out_path=args.html_out,
         )
     except (PolicyConfigError, DuplicateRunIdError, ValueError) as exc:
         print(f"Readiness Engine Error: {exc}", file=sys.stderr)

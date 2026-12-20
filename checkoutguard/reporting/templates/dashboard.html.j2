@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CheckoutGuard QA Release Readiness — {{ payload.report.run_id }}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --go-bg: #dcfce7;
+      --go-fg: #166534;
+      --go-accent: #16a34a;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --warn-accent: #d97706;
+      --nogo-bg: #fee2e2;
+      --nogo-fg: #991b1b;
+      --nogo-accent: #dc2626;
+      --neutral-bg: #f1f5f9;
+      --primary: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 1.25rem;
+    }
+    header.hero.verdict-GO { border-color: var(--go-accent); background: var(--go-bg); }
+    header.hero.verdict-GO_WITH_RISKS { border-color: var(--warn-accent); background: var(--warn-bg); }
+    header.hero.verdict-NO_GO { border-color: var(--nogo-accent); background: var(--nogo-bg); }
+    .hero h1 { margin: 0 0 0.25rem; font-size: 1.45rem; }
+    .hero-meta { font-size: 0.9rem; color: var(--muted); }
+    .score-pill {
+      text-align: right;
+      background: var(--surface);
+      padding: 0.75rem 1.1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      min-width: 170px;
+    }
+    .score-pill .verdict-tag {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .score-pill .score-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi-card { margin-bottom: 0; }
+    .kpi-label { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.4rem; font-weight: 700; margin-top: 0.2rem; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+    h2 { font-size: 1.12rem; margin: 0 0 0.85rem; }
+    h3 { font-size: 0.98rem; margin: 0.9rem 0 0.5rem; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--neutral-bg);
+      font-weight: 600;
+      color: var(--muted);
+    }
+    td.num, th.num { text-align: right; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--neutral-bg);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-pass, .badge-GO, .badge-caught { background: var(--go-bg); color: var(--go-fg); }
+    .badge-warn, .badge-GO_WITH_RISKS { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-fail, .badge-NO_GO, .badge-escaped, .badge-unrelated_failure, .badge-unverified_baseline {
+      background: var(--nogo-bg);
+      color: var(--nogo-fg);
+    }
+    .badge-not_run { background: var(--neutral-bg); color: var(--muted); }
+    .bar-track {
+      display: flex;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--neutral-bg);
+    }
+    .bar-pass { background: var(--go-accent); }
+    .bar-fail { background: var(--nogo-accent); }
+    .bar-skip { background: var(--warn-accent); }
+    svg.trend-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+{% set report = payload.report %}
+{% set trend = payload.trend_summary %}
+<main class="container">
+  <header class="hero verdict-{{ report.verdict }}" data-testid="verdict-banner">
+    <div>
+      <h1>CheckoutGuard Release Readiness Dashboard</h1>
+      <p style="margin: 0.2rem 0 0.35rem; font-weight: 600;">{{ report.summary }}</p>
+      <div class="hero-meta">
+        Run ID: <code data-testid="run-id">{{ report.run_id }}</code>
+        &middot; Generated (UTC): <code>{{ report.generated_at_utc }}</code>
+        &middot; Suites: <code>{{ report.present_suites | join(", ") if report.present_suites else "none" }}</code>
+      </div>
+    </div>
+    <div class="score-pill">
+      <div class="verdict-tag" data-testid="verdict-value">{{ report.verdict }}</div>
+      <div class="score-num" data-testid="readiness-score">{{ "%.2f"|format(report.readiness_score) }} / 100</div>
+    </div>
+  </header>
+
+  <section class="kpi-grid" data-testid="kpi-grid">
+    <div class="card kpi-card">
+      <div class="kpi-label">Current Suite Results</div>
+      <div class="kpi-value">{{ report.passed_tests }} / {{ report.total_tests }}</div>
+      <div class="kpi-sub">
+        Failed: {{ report.failed_tests }} &middot; Errored: {{ report.errored_tests }} &middot; Skipped: {{ report.skipped_tests }}
+      </div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-label">Seeded Fault Matrix</div>
+      {% if report.fault_matrix %}
+      <div class="kpi-value">{{ "%.2f"|format(report.fault_matrix.detection_rate * 100.0) }}%</div>
+      <div class="kpi-sub">
+        Caught {{ report.fault_matrix.caught_count }}/{{ report.fault_matrix.total_faults }}
+        &middot; app/ clean: {{ report.fault_matrix.app_tree_unmodified }}
+      </div>
+      {% else %}
+      <div class="kpi-value">Unverified</div>
+      <div class="kpi-sub">No fault-matrix summary supplied</div>
+      {% endif %}
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-label">Rolling Genuine Pass Rate</div>
+      <div class="kpi-value">{{ "%.2f"|format(trend.rolling_genuine_pass_rate_pct) }}%</div>
+      <div class="kpi-sub">
+        Across {{ trend.runs_count }} run(s) (<code>flaky_demo</code> excluded)
+      </div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-label">History Verdicts ({{ trend.runs_count }})</div>
+      <div class="kpi-value">{{ trend.go_runs }} GO / {{ trend.warn_runs }} WARN / {{ trend.no_go_runs }} NO-GO</div>
+      <div class="kpi-sub">
+        Avg score: {{ "%.2f"|format(trend.average_score) }} (min {{ "%.2f"|format(trend.min_score) }}, max {{ "%.2f"|format(trend.max_score) }})
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-testid="policy-gates-section">
+    <h2>1. Policy Gates (G1–G8)</h2>
+    <table data-testid="policy-gates-table">
+      <thead>
+        <tr>
+          <th>Gate ID</th>
+          <th>Policy Check</th>
+          <th>Status</th>
+          <th>Evidence Rationale</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gate in report.gates %}
+        <tr>
+          <td><code>{{ gate.gate_id }}</code></td>
+          <td>{{ gate.title }}</td>
+          <td><span class="badge badge-{{ gate.status }}">{{ gate.status }}</span></td>
+          <td>{{ gate.rationale }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% if report.failing_tests %}
+  <section class="card" data-testid="failing-tests-section">
+    <h2>2. Failing &amp; Errored Tests ({{ report.failing_tests | length }})</h2>
+    <table data-testid="failing-tests-table">
+      <thead>
+        <tr>
+          <th>Test Node ID</th>
+          <th>Outcome</th>
+          <th>Suite</th>
+          <th>Severity</th>
+          <th>Area / Flow</th>
+          <th>Failure Diagnostic</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ft in report.failing_tests %}
+        <tr>
+          <td><code>{{ ft.nodeid }}</code>{% if ft.flaky_demo %} <span class="badge badge-warn">flaky_demo</span>{% endif %}</td>
+          <td><span class="badge badge-fail">{{ ft.outcome }}</span></td>
+          <td><code>{{ ft.suite or "unknown" }}</code></td>
+          <td><code>{{ ft.severity or "unknown" }}</code></td>
+          <td><code>{{ ft.area or "?" }}/{{ ft.flow or "?" }}</code></td>
+          <td>{{ ft.failure_message or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <section class="card" data-testid="trend-charts-section">
+    <h2>3. Historical Readiness &amp; Fault-Detection Trends</h2>
+    <div class="two-col">
+      <div>
+        <h3>Readiness Score Trend (0–100)</h3>
+        {% set sc = trend.score_chart %}
+        {% if sc.points %}
+        <svg class="trend-svg" viewBox="0 0 {{ sc.width }} {{ sc.height }}" role="img" aria-label="Readiness score trend across runs" data-testid="score-trend-chart">
+          <title>Readiness score trend across {{ sc.points | length }} run(s)</title>
+          {% if sc.go_threshold_y is not none %}
+          <line x1="{{ sc.pad_left }}" y1="{{ sc.go_threshold_y }}" x2="{{ sc.width - sc.pad_right }}" y2="{{ sc.go_threshold_y }}" stroke="#16a34a" stroke-dasharray="4 3" stroke-width="1"/>
+          <text x="6" y="{{ sc.go_threshold_y + 4 }}" font-size="10" fill="#166534">GO 90</text>
+          {% endif %}
+          {% if sc.warn_threshold_y is not none %}
+          <line x1="{{ sc.pad_left }}" y1="{{ sc.warn_threshold_y }}" x2="{{ sc.width - sc.pad_right }}" y2="{{ sc.warn_threshold_y }}" stroke="#d97706" stroke-dasharray="4 3" stroke-width="1"/>
+          <text x="6" y="{{ sc.warn_threshold_y + 4 }}" font-size="10" fill="#92400e">WARN 75</text>
+          {% endif %}
+          <polyline fill="none" stroke="#1d4ed8" stroke-width="2.5" points="{{ sc.polyline_points }}"/>
+          {% for pt in sc.points %}
+          <g>
+            <circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="4.5" fill="#1d4ed8">
+              <title>{{ pt.tooltip }}</title>
+            </circle>
+            <text x="{{ pt.x }}" y="{{ sc.height - 10 }}" text-anchor="middle" font-size="10" fill="#475569">{{ pt.run_id | short_label }}</text>
+          </g>
+          {% endfor %}
+        </svg>
+        {% else %}
+        <p class="muted" data-testid="empty-score-trend">No historical runs recorded yet.</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <h3>Seeded Fault Detection Rate Trend (0%–100%)</h3>
+        {% set dc = trend.detection_chart %}
+        {% if dc.points %}
+        <svg class="trend-svg" viewBox="0 0 {{ dc.width }} {{ dc.height }}" role="img" aria-label="Fault detection rate trend across runs" data-testid="detection-trend-chart">
+          <title>Fault detection rate trend across {{ dc.points | length }} run(s)</title>
+          {% if dc.go_threshold_y is not none %}
+          <line x1="{{ dc.pad_left }}" y1="{{ dc.go_threshold_y }}" x2="{{ dc.width - dc.pad_right }}" y2="{{ dc.go_threshold_y }}" stroke="#16a34a" stroke-dasharray="4 3" stroke-width="1"/>
+          <text x="6" y="{{ dc.go_threshold_y + 4 }}" font-size="10" fill="#166534">100%</text>
+          {% endif %}
+          <polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="{{ dc.polyline_points }}"/>
+          {% for pt in dc.points %}
+          <g>
+            <circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="4.5" fill="#0f766e">
+              <title>{{ pt.tooltip }}</title>
+            </circle>
+            <text x="{{ pt.x }}" y="{{ dc.height - 10 }}" text-anchor="middle" font-size="10" fill="#475569">{{ pt.run_id | short_label }}</text>
+          </g>
+          {% endfor %}
+        </svg>
+        {% else %}
+        <p class="muted" data-testid="empty-detection-trend">No fault-matrix trend points recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if trend.runs %}
+    <h3>Run History Log</h3>
+    <table data-testid="run-history-table">
+      <thead>
+        <tr>
+          <th>Run ID</th>
+          <th>Generated (UTC)</th>
+          <th>Verdict</th>
+          <th class="num">Score</th>
+          <th class="num">Passed / Total</th>
+          <th class="num">Genuine Pass %</th>
+          <th class="num">Fault Detection %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in trend.runs %}
+        <tr>
+          <td><code>{{ r.run_id }}</code></td>
+          <td><code>{{ r.generated_at_utc }}</code></td>
+          <td><span class="badge badge-{{ r.verdict }}">{{ r.verdict }}</span></td>
+          <td class="num">{{ "%.2f"|format(r.readiness_score) }}</td>
+          <td class="num">{{ r.passed_tests }} / {{ r.total_tests }}</td>
+          <td class="num">{{ "%.2f"|format(r.genuine_pass_rate_pct) }}%</td>
+          <td class="num">{% if r.fault_detection_rate_pct is not none %}{{ "%.2f"|format(r.fault_detection_rate_pct) }}%{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+
+  <section class="card" data-testid="risk-breakdown-section">
+    <h2>4. Multi-Layer Suite, Area &amp; Flow Risk Breakdown</h2>
+    <div class="two-col">
+      <div>
+        <h3>By Suite</h3>
+        <table data-testid="suite-breakdown-table">
+          <thead>
+            <tr>
+              <th>Suite</th>
+              <th class="num">Passed / Total</th>
+              <th>Distribution</th>
+              <th class="num">Penalty</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in payload.suite_bars %}
+            <tr>
+              <td><code>{{ b.name }}</code></td>
+              <td class="num">{{ b.passed }} / {{ b.total }}</td>
+              <td style="min-width: 120px;">
+                <div class="bar-track" title="pass {{ b.pass_pct }}% / fail {{ b.fail_pct }}% / skip {{ b.skip_pct }}%">
+                  <div class="bar-pass" style="width: {{ b.pass_pct }}%;"></div>
+                  <div class="bar-fail" style="width: {{ b.fail_pct }}%;"></div>
+                  <div class="bar-skip" style="width: {{ b.skip_pct }}%;"></div>
+                </div>
+              </td>
+              <td class="num">{{ "%.2f"|format(b.risk_penalty) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3>By Area</h3>
+        <table data-testid="area-risk-table">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th class="num">Passed / Total</th>
+              <th>Distribution</th>
+              <th class="num">Penalty</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in payload.area_bars %}
+            <tr>
+              <td><code>{{ b.name }}</code></td>
+              <td class="num">{{ b.passed }} / {{ b.total }}</td>
+              <td style="min-width: 120px;">
+                <div class="bar-track" title="pass {{ b.pass_pct }}% / fail {{ b.fail_pct }}% / skip {{ b.skip_pct }}%">
+                  <div class="bar-pass" style="width: {{ b.pass_pct }}%;"></div>
+                  <div class="bar-fail" style="width: {{ b.fail_pct }}%;"></div>
+                  <div class="bar-skip" style="width: {{ b.skip_pct }}%;"></div>
+                </div>
+              </td>
+              <td class="num">{{ "%.2f"|format(b.risk_penalty) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-testid="fault-matrix-section">
+    <h2>5. Seeded Fault Matrix (Opaque IDs Only)</h2>
+    {% if report.fault_matrix %}
+    <p class="muted">
+      Public artifacts expose strictly opaque fault identifiers (<code>FT-01</code>..<code>FT-08</code>).
+      Production <code>app/</code> tree unmodified: <code>{{ report.fault_matrix.app_tree_unmodified }}</code>.
+    </p>
+    <table data-testid="fault-matrix-table">
+      <thead>
+        <tr>
+          <th>Opaque Fault ID</th>
+          <th>Current Classification</th>
+          <th>Baseline Verified</th>
+          <th class="num">Caught-By Linked Tests</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in report.fault_matrix.results %}
+        <tr>
+          <td><code>{{ entry.fault_id }}</code></td>
+          <td><span class="badge badge-{{ entry.classification }}">{{ entry.classification }}</span></td>
+          <td><code>{{ entry.baseline_verified }}</code></td>
+          <td class="num">{{ entry.caught_by | length }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No fault-matrix summary supplied for this run.</p>
+    {% endif %}
+
+    {% if trend.fault_heatmap_rows %}
+    <h3>Historical Fault Detection Heatmap</h3>
+    <table data-testid="fault-heatmap-table">
+      <thead>
+        <tr>
+          <th>Fault ID</th>
+          {% for rid in trend.fault_heatmap_run_ids %}
+          <th><code>{{ rid | short_label }}</code></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in trend.fault_heatmap_rows %}
+        <tr>
+          <td><code>{{ row.fault_id }}</code></td>
+          {% for cell in row.cells %}
+          <td><span class="badge badge-{{ cell.classification }}">{{ cell.classification }}</span></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+
+  <section class="card" data-testid="flaky-summary-section">
+    <h2>6. Historical Flakiness &amp; Run-over-Run Comparison</h2>
+    <p class="muted">
+      Window inspected: <code>{{ report.flaky_summary.window_runs_inspected }}</code> run(s)
+      &middot; Genuine flaky tests: <code>{{ report.flaky_summary.genuine_flaky_tests | length }}</code>
+      &middot; Isolated <code>flaky_demo</code> tests (excluded from reliability gates):
+      <code>{{ report.flaky_summary.demo_flaky_tests | length }}</code>
+    </p>
+    {% if report.flaky_summary.genuine_flaky_tests %}
+    <table data-testid="genuine-flaky-table">
+      <thead>
+        <tr>
+          <th>Genuine Flaky Test</th>
+          <th>Severity</th>
+          <th class="num">Flips</th>
+          <th>Window Outcomes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in report.flaky_summary.genuine_flaky_tests %}
+        <tr>
+          <td><code>{{ f.nodeid }}</code></td>
+          <td><code>{{ f.severity or "unknown" }}</code></td>
+          <td class="num">{{ f.flip_count }}</td>
+          <td><code>{{ f.window_outcomes | join(" -> ") }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if report.comparison %}
+    <div style="margin-top: 0.75rem;" data-testid="run-comparison-box">
+      <strong>Compared Against Prior Run:</strong>
+      <code>{{ report.comparison.previous_run_id }}</code>
+      (<code>{{ report.comparison.previous_verdict }}</code>, score <code>{{ "%.2f"|format(report.comparison.previous_score) }}</code>,
+      delta <code>{{ "%+.2f"|format(report.comparison.score_delta) }}</code>)
+      &middot; New Failures: <code>{{ report.comparison.new_failures | length }}</code>
+      &middot; Fixed Tests: <code>{{ report.comparison.fixed_tests | length }}</code>
+    </div>
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>

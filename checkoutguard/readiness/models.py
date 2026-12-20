@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 OPAQUE_FAULT_ID_PATTERN = re.compile(r"^FT-\d{2,}$")
 
 TestOutcome = Literal["passed", "failed", "error", "skipped"]
+FailedTestOutcome = Literal["failed", "error"]
 GateStatus = Literal["pass", "warn", "fail"]
 ReadinessVerdict = Literal["GO", "GO_WITH_RISKS", "NO_GO"]
 FaultClassification = Literal["caught", "escaped", "unrelated_failure", "unverified_baseline"]
@@ -138,6 +139,17 @@ class PolicyGateResult(_StrictFrozenModel):
     rationale: str
 
 
+class FailedTestSummary(_StrictFrozenModel):
+    nodeid: str
+    outcome: FailedTestOutcome
+    suite: str | None = None
+    severity: str | None = None
+    area: str | None = None
+    flow: str | None = None
+    flaky_demo: bool = False
+    failure_message: str = ""
+
+
 class ReadinessReport(_StrictFrozenModel):
     schema_version: int = 1
     run_id: str
@@ -153,6 +165,7 @@ class ReadinessReport(_StrictFrozenModel):
     present_suites: tuple[str, ...] = ()
     missing_suites: tuple[str, ...] = ()
     gates: tuple[PolicyGateResult, ...] = ()
+    failing_tests: tuple[FailedTestSummary, ...] = ()
     score_breakdown: ScoreBreakdown
     diagnostics: IngestionDiagnostics
     fault_matrix: FaultMatrixEvidence | None = None

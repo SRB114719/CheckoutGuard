@@ -1,6 +1,7 @@
 """Eight-gate release-readiness policy evaluator producing GO / GO_WITH_RISKS / NO_GO."""
 
 from readiness.models import (
+    FailedTestSummary,
     FaultMatrixEvidence,
     FlakySummary,
     IngestedSuiteBundle,
@@ -11,6 +12,14 @@ from readiness.models import (
     ScoreBreakdown,
 )
 from readiness.policy import ReadinessPolicy
+
+_SEVERITY_SORT_RANK: dict[str | None, int] = {
+    "blocker": 0,
+    "critical": 1,
+    "major": 2,
+    "minor": 3,
+    None: 4,
+}
 
 
 def evaluate_policy_gates(
@@ -420,6 +429,27 @@ def evaluate_policy_gates(
             f"{total_tests} tests."
         )
 
+    failing_summaries = tuple(
+        FailedTestSummary(
+            nodeid=c.nodeid,
+            outcome="error" if c.outcome == "error" else "failed",
+            suite=c.suite,
+            severity=c.severity,
+            area=c.area,
+            flow=c.flow,
+            flaky_demo=c.flaky_demo,
+            failure_message=c.failure_message,
+        )
+        for c in sorted(
+            (case for case in cases if case.outcome in ("failed", "error")),
+            key=lambda item: (
+                0 if item.outcome == "error" else 1,
+                _SEVERITY_SORT_RANK.get(item.severity, 4),
+                item.nodeid,
+            ),
+        )
+    )
+
     return ReadinessReport(
         run_id=run_id,
         generated_at_utc=generated_at_utc,
@@ -434,6 +464,7 @@ def evaluate_policy_gates(
         present_suites=present_suites,
         missing_suites=missing_suites,
         gates=tuple(gates),
+        failing_tests=failing_summaries,
         score_breakdown=score_breakdown,
         diagnostics=diag,
         fault_matrix=fault_matrix,

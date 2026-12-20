@@ -21,8 +21,8 @@ Seeded faults measure whether the tests actually catch bugs.
 | M4 | Unit, API, integration and database testing | Done (commit `26ff6f2`) |
 | M5 | Playwright end-to-end testing | Done (commit `39e0f21`) |
 | M6 | Fault injection | Done (commit `4d495f9`) |
-| M7 | Release-readiness and risk engine | **In progress** (planning) |
-| M8 | QA dashboard | Planned |
+| M7 | Release-readiness and risk engine | Done (commit `bd4c6c2`) |
+| M8 | QA dashboard | **In progress** (planning) |
 | M9 | CI and automated fault-matrix workflows | Planned |
 | M10 | Documentation, final review and deployment | Planned |
 
@@ -57,12 +57,13 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M4: Risk-metadata taxonomy (`severity` / `area` / `flow`) across all suites with JUnit XML `<properties>` export, deterministic test factories (`tests/factories/`), pricing/coupon boundary suite, dynamic FastAPI security/RBAC/CSRF route matrix, storefront `data-testid`/INR/XSS contract suite, deterministic two-session contention & 18-table SQL invariant audit, and `docs/test_strategy.md` (152 total tests) — committed at `26ff6f2`
 - [x] M5: Headless Chromium Playwright E2E UI test suite (`tests/ui/`, in-process Uvicorn `live_server` with `FixedClock` & `MockPaymentGateway`, `pageerror` + `console.error` guards, 6 E2E tests covering browse/filter/search, auth/open-redirect, cart/coupon preview, happy-path checkout, 402 `Idempotency-Key` rotation retry, 504 timeout recovery, cancel, admin refund/ledger, and cross-user isolation; 158 total tests) and CI Chromium install step — committed at `39e0f21`
 - [x] M6: Zero-touch isolated temp-overlay fault matrix (`tools/`), opaque `FT-01`..`FT-08` catalog (`caught=8/8`, `100.00%`, `app_tree_unmodified=True`), local git-ignored `.private/fault_answer_key.json` + joiner, and 4 readiness tests (162 total tests) — committed at `4d495f9`
+- [x] M7: Release Readiness & Risk Engine (`readiness/` & `reporting/`: `policy.toml`, single/multi-suite JUnit XML `<properties>` + opaque fault-matrix ingestion, SQLite run-history store with `replace`/`error` duplicate `run_id` policies, `flaky_demo`-isolated rolling flaky detector, run-over-run comparison, 8-gate `GO` / `GO_WITH_RISKS` / `NO_GO` evaluator, `python -m readiness.engine` CLI, deterministic JSON/Markdown exporters, and 8 new readiness tests — 170 total tests) — committed at `bd4c6c2`
 
 ### Ongoing
-- M7: Release-readiness and risk engine (`readiness/`, `reporting/`, and `tests_readiness/`)
+- M8: Static HTML QA dashboard, historical trend/chart aggregation, JSON/Markdown polish, and `python -m reporting.dashboard` CLI
 
 ### Pending
-- [ ] M7 to M10 as per the roadmap
+- [ ] M8 to M10 as per the roadmap
 
 ## Test Results and Verification
 
@@ -95,10 +96,13 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-19 | M6 lint | `ruff check .` | Passed (exit 0) |
 | 2026-12-19 | M6 formatting | `ruff format --check .` | Passed, 107 files (exit 0) |
 | 2026-12-19 | M6 tests (incl. UI & readiness) | `pytest` | 162 passed, 1 warning (exit 0) |
+| 2026-12-20 | M7 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-20 | M7 formatting | `ruff format --check .` | Passed, 122 files (exit 0) |
+| 2026-12-20 | M7 tests (incl. UI & readiness) | `pytest` | 170 passed, 1 warning (exit 0) |
 
 **Not yet verified**
 - Local Python is 3.13 and CI is configured for 3.12 (check GitHub Actions run status on `origin/main`).
-- Release Readiness Engine, QA dashboard, and CI workflows (M7–M9) are not yet implemented; there is no coverage measurement, historical flakiness tracking, or automated release-verdict artifact yet.
+- Static HTML QA dashboard and CI release/fault-matrix workflows (M8–M9) are not yet implemented; there is no published dashboard or automated CI release-verdict workflow artifact yet.
 - PostgreSQL is not yet tested; all M2 tests run on SQLite with PostgreSQL-compatible types, constraints, and partial unique indexes.
 - pytest reports 1 warning (down from 41 after adding `path_separator = os` in `alembic.ini`): Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
 
