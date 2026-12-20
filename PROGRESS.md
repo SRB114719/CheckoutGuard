@@ -23,8 +23,8 @@ Seeded faults measure whether the tests actually catch bugs.
 | M6 | Fault injection | Done (commit `4d495f9`) |
 | M7 | Release-readiness and risk engine | Done (commit `bd4c6c2`) |
 | M8 | QA dashboard | Done (commit `9d05daf`) |
-| M9 | CI and automated fault-matrix workflows | **In progress** (planning) |
-| M10 | Documentation, final review and deployment | Planned |
+| M9 | CI and automated fault-matrix workflows | Done (commit `dad9d8b`) |
+| M10 | Documentation, final review and deployment | Done (locally verified; hosted Render deploy user-triggered) |
 
 ## Tasks
 
@@ -59,12 +59,14 @@ Seeded faults measure whether the tests actually catch bugs.
 - [x] M6: Zero-touch isolated temp-overlay fault matrix (`tools/`), opaque `FT-01`..`FT-08` catalog (`caught=8/8`, `100.00%`, `app_tree_unmodified=True`), local git-ignored `.private/fault_answer_key.json` + joiner, and 4 readiness tests (162 total tests) — committed at `4d495f9`
 - [x] M7: Release Readiness & Risk Engine (`readiness/` & `reporting/`: `policy.toml`, single/multi-suite JUnit XML `<properties>` + opaque fault-matrix ingestion, SQLite run-history store with `replace`/`error` duplicate `run_id` policies, `flaky_demo`-isolated rolling flaky detector, run-over-run comparison, 8-gate `GO` / `GO_WITH_RISKS` / `NO_GO` evaluator, `python -m readiness.engine` CLI, deterministic JSON/Markdown exporters, and 8 new readiness tests — 170 total tests) — committed at `bd4c6c2`
 - [x] M8: Static HTML QA dashboard & trend aggregator (`reporting/trends.py`, `reporting/dashboard.py`, `dashboard.html.j2` with HTML/SVG `autoescape=True` and inline SVG charts, `ReadinessReport.failing_tests` + Markdown diagnostic table, `python -m reporting.dashboard` CLI, `--html-out` on `readiness.engine`, and 3 new dashboard/trend tests — 173 total tests) — committed at `9d05daf`
+- [x] M9: GitHub Actions CI & automated fault-matrix workflows (`.github/workflows/checkoutguard-ci.yml` 4-job staged pipeline with `$GITHUB_REPOSITORY`-scoped SQLite history carry-forward, `if: always()` JSON/Markdown/HTML dashboard artifact publication & strict non-zero gate enforcement; `.github/workflows/checkoutguard-fault-matrix.yml` scheduled/dispatch deep audit; and 2 CI contract/simulation tests — 175 total tests) — committed at `dad9d8b`
+- [x] M10: Render + PostgreSQL deployment manifest (`render.yaml` with `CHECKOUTGUARD_SEED_DEMO=false` & `generateValue: true` on `CHECKOUTGUARD_DEMO_PASSWORD`), `pyproject.toml` `postgres` extra, zero-`app/`-touch `tools/deploy_start.py` migrator/starter, `docs/deployment_and_runbook.md`, ADR-0001, opaque fault-triage playbook, root & project `README.md` closeout, and 3 deployment/hygiene tests (178 total tests)
 
 ### Ongoing
-- M9: GitHub Actions CI & automated fault-matrix / release-readiness workflows (`.github/workflows/`)
+- None (CheckoutGuard M1–M10 locally complete; awaiting final commit & optional user-triggered hosted Render deploy)
 
 ### Pending
-- [ ] M9 to M10 as per the roadmap
+- [ ] Optional live cloud deployment on Render + Managed PostgreSQL using `render.yaml` (see `checkoutguard/docs/deployment_and_runbook.md`)
 
 ## Test Results and Verification
 
@@ -103,12 +105,17 @@ Only results from real runs are recorded here. Nothing is claimed that has not b
 | 2026-12-20 | M8 lint | `ruff check .` | Passed (exit 0) |
 | 2026-12-20 | M8 formatting | `ruff format --check .` | Passed, 125 files (exit 0) |
 | 2026-12-20 | M8 tests (incl. UI & readiness) | `pytest` | 173 passed, 1 warning (exit 0) |
+| 2026-12-20 | M9 lint | `ruff check .` | Passed (exit 0) |
+| 2026-12-20 | M9 formatting | `ruff format --check .` | Passed, 126 files (exit 0) |
+| 2026-12-20 | M9 tests (incl. UI & readiness) | `pytest` | 175 passed, 1 warning (exit 0) |
+| 2026-12-20 | M10 lint (local) | `ruff check .` | Passed (exit 0) |
+| 2026-12-20 | M10 formatting (local) | `ruff format --check .` | Passed, 131 files (exit 0) |
+| 2026-12-20 | M10 tests (local: unit, API, SQL, Playwright UI, readiness & deploy hygiene) | `pytest` | 178 passed, 1 warning (exit 0) |
 
-**Not yet verified**
-- Local Python is 3.13 and CI is configured for 3.12 (check GitHub Actions run status on `origin/main`).
-- CI release-readiness & automated fault-matrix workflows (M9) are not yet implemented; there is no automated CI release-verdict or dashboard workflow artifact yet.
-- PostgreSQL is not yet tested; all M2 tests run on SQLite with PostgreSQL-compatible types, constraints, and partial unique indexes.
-- pytest reports 1 warning (down from 41 after adding `path_separator = os` in `alembic.ini`): Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`. No change made; to be decided later.
+**Configured vs Hosted / Unexecuted Checks**
+- **GitHub Actions CI (`origin/main`)**: Configured for Ubuntu / Python 3.12 (`.github/workflows/checkoutguard-ci.yml` & `checkoutguard-fault-matrix.yml`) and validated locally via contract/pipeline simulation tests; check the repository's GitHub Actions tab for hosted runner status after pushing.
+- **Render + Managed PostgreSQL (`render.yaml`)**: Blueprint and `python -m tools.deploy_start` (`--preflight-only`) are verified locally on SQLite (PostgreSQL-compatible types, constraints, and partial unique indexes), **not yet executed against a live hosted Render PostgreSQL instance**.
+- **Baseline Warning**: `pytest` reports 1 expected warning (down from 41 after adding `path_separator = os` in `alembic.ini`): Starlette's `TestClient` deprecates using `httpx` in favour of `httpx2`.
 
 ## Important Technical Decisions
 

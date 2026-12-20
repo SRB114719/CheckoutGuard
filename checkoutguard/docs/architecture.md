@@ -1,12 +1,12 @@
 # CheckoutGuard Architecture
 
-Status: M1–M8 (foundation, backend, Jinja2 storefront, unit/API/SQL suites, Playwright E2E UI tests, zero-touch fault-matrix tooling, Release Readiness Engine, and Static HTML QA Dashboard) are implemented; M9 GitHub Actions CI & automated fault-matrix workflows are in progress and M10 remains planned.
+Status: M1–M10 are implemented and verified locally (foundation, backend, Jinja2 storefront, unit/API/SQL suites, Playwright E2E UI tests, zero-touch fault-matrix tooling, Release Readiness Engine, Static HTML QA Dashboard, GitHub Actions CI workflows, and Render + PostgreSQL deployment configuration & runbooks). Live cloud execution on Render is user-triggered (see [deployment_and_runbook.md](deployment_and_runbook.md)).
 
 ```mermaid
 flowchart LR
   subgraph SUT["Shop (system under test)"]
     UI --> API --> SVC["Services"] --> DB[("SQLite")]
-    FLT["faults.py flags"] -.-> SVC
+    FLT["Temp-overlay fault matrix (FT-01..FT-08)"] -.-> SVC
   end
   subgraph QA["Test suites"]
     T1["API"]; T2["SQL"]; T3["UI"]
@@ -44,9 +44,10 @@ checkoutguard/
   tests/       unit, api, sql, ui, factories
   readiness/   engine: ingest, store, scoring, flaky, compare, decision, engine, config/policy.toml
   reporting/   JSON/Markdown readiness exporters, multi-run trend/SVG builder, static HTML dashboard generator & templates
-  tools/       fault matrix (public, ID-only); answer key join (local only)
-  tests_readiness/  unit tests for the engine and tools
-  docs/        architecture, test strategy, ADRs, bugs, images
+  tools/       fault matrix (public, ID-only); deploy_start (Render/Postgres preflight); answer key join (local only)
+  tests_readiness/  unit & contract tests for engine, dashboard, CI workflows, and deployment hygiene
+  docs/        architecture, test strategy, deployment runbook, ADRs, fault triage, images
+render.yaml    Render Web Service + Managed PostgreSQL Blueprint
 .private/      git-ignored answer key
 ```
 
@@ -64,5 +65,5 @@ Empty folders hold a `.gitkeep` placeholder that is removed when real files arri
 | M6 | Fault injection | Done |
 | M7 | Release-readiness and risk engine | Done |
 | M8 | QA dashboard | Done |
-| M9 | CI and automated fault-matrix workflows | In progress |
-| M10 | Documentation, final review and deployment | Planned |
+| M9 | CI and automated fault-matrix workflows | Done |
+| M10 | Documentation, final review and deployment | Done (local verification complete; hosted Render deploy user-triggered) |
