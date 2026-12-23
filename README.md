@@ -8,3 +8,4 @@ Two career tracks, one repository.
 | Data Engineer | Planned | Not started |
 
 Each project lives in its own folder with its own README, tooling, and CI scope. See [PROGRESS.md](PROGRESS.md) for measured test and verification logs.
+CheckoutGuard is a live e-commerce checkout app paired with an automated QA engine that injects faults, runs 8 release-readiness gates, and proves whether a build is safe to ship.
