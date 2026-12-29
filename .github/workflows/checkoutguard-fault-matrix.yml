@@ -87,7 +87,7 @@ jobs:
           lines = [
               "## CheckoutGuard Deep Fault Matrix Summary",
               "",
-              f"- **Detection Rate**: `{data[\"detection_rate\"] * 100.0:.2f}%` "
+              f"- **Detection Rate**: `{data[\"detection_rate\'] * 100.0:.2f}%` "
               f"(`{data[\"caught_count\"]}/{data[\"total_faults\"]}` caught)",
               f"- **App Tree Unmodified**: `{data[\"app_tree_unmodified\"]}`",
               "",
